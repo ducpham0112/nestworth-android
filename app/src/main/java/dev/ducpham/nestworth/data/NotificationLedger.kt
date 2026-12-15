@@ -25,6 +25,8 @@ data class NotificationLedgerEntity(
     val text: String,
     val hasAmount: Boolean,
     val postedAt: Long,
+    /** Full notification snapshot (NotificationSnapshot) sent to the backend's analysis log. */
+    val rawJson: String? = null,
     val status: String = LedgerStatus.PENDING,
     val attemptCount: Int = 0,
     val lastHttpCode: Int? = null,
@@ -58,15 +60,22 @@ interface NotificationLedgerDao {
     suspend fun markError(id: Long, status: String, code: Int?, err: String)
 }
 
-@Database(entities = [NotificationLedgerEntity::class], version = 1, exportSchema = false)
+@Database(entities = [NotificationLedgerEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun ledgerDao(): NotificationLedgerDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null
+
+        val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notification_ledger ADD COLUMN rawJson TEXT")
+            }
+        }
         fun getInstance(ctx: Context): AppDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(ctx.applicationContext, AppDatabase::class.java, "nestworth_wrapper.db")
+                    .addMigrations(MIGRATION_1_2)
                     .build().also { INSTANCE = it }
             }
     }

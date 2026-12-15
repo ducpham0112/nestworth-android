@@ -35,14 +35,15 @@ class SyncNotificationWorker(ctx: Context, params: WorkerParameters) : Coroutine
             put("bank", e.bankCode)
             put("channel", e.sourceKind)
             put("packageName", e.packageName)
-            put("title", e.title)
-            put("text", e.text)
+            put("title", e.title.take(1000))
+            put("text", e.text.take(8000))
+            put("raw", e.rawJson?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject())
             put("hasAmount", e.hasAmount)
             put("postedAt", Instant.ofEpochMilli(e.postedAt).toString())
             put("appVersion", BuildConfig.VERSION_NAME)
         }
 
-        /** 401/403 = key missing or rotated; 408/425/429/5xx = server-side, temporary. */
+        /** 401/403 = session expired (retried until the user logs in again); 408/425/429/5xx = temporary. */
         fun isRetryable(code: Int): Boolean =
             code == 401 || code == 403 || code == 408 || code == 425 || code == 429 || code in 500..599
     }
@@ -56,13 +57,13 @@ class SyncNotificationWorker(ctx: Context, params: WorkerParameters) : Coroutine
         if (entry.status == LedgerStatus.SYNCED) return@withContext Result.success()
 
         val cfg = SyncConfig(applicationContext)
-        // Not configured yet: leave it PENDING; configureSync() or the sweep will enqueue it again.
-        if (!cfg.isConfigured) return@withContext Result.success()
+        // Not logged in: leave it PENDING; the next app page load or the hourly sweep enqueues it again.
+        val cookie = cfg.sessionCookie ?: return@withContext Result.success()
 
         try {
             val req = Request.Builder()
                 .url(cfg.webhookUrl)
-                .header("Authorization", "Bearer ${cfg.apiKey}")
+                .header("Cookie", cookie)
                 .header("Idempotency-Key", entry.eventUid)
                 .post(payload(entry).toString().toRequestBody(JSON_TYPE))
                 .build()

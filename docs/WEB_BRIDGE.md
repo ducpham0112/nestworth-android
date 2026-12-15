@@ -33,12 +33,12 @@ const nativeCall = (() => {
 
 | Method | Params | Result |
 |---|---|---|
-| `getStatus` | – | `{notificationAccessGranted, syncConfigured, webhookUrl, ledgerCounts:{PENDING,RETRYING,SYNCED,FAILED}, appVersion, sdkInt}` |
+| `getStatus` | – | `{notificationAccessGranted, loggedIn, webhookUrl, ledgerCounts:{PENDING,RETRYING,SYNCED,FAILED}, appVersion, sdkInt}` |
 | `openNotificationAccessSettings` | – | `true` |
 | `openAppDetailsSettings` | – | `true` (for "Allow restricted settings" on Android 13+) |
 | `openBatteryOptimizationSettings` | – | `true` |
-| `configureSync` | `{apiKey, webhookUrl?}` | number of entries queued for upload. Errors if the key is blank or the URL is not allowlisted |
-| `clearSync` | – | `true` (call on logout) |
+| `configureSync` | `{webhookUrl?}` | number of entries queued for upload (optional: uploads start by themselves once logged in). Errors if the URL is not allowlisted |
+| `clearSync` | – | `true` (resets the webhook URL to the default) |
 | `getLedger` | `{limit?: 1..200}` | array of ledger rows |
 | `retryUnsynced` | – | number of PENDING/RETRYING/FAILED entries queued again |
 | `getSeenPackages` | – | array of package names that posted notifications |

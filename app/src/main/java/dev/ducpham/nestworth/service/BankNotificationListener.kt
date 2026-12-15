@@ -66,12 +66,15 @@ class BankNotificationListener : NotificationListenerService() {
                 whenMillis = n.`when`,
             )
             val repo = LedgerRepository(applicationContext)
+            val raw = try { NotificationSnapshot.capture(sbn).toString() } catch (e: Exception) {
+                Log.w(TAG, "Snapshot failed", e); null
+            }
             for (msg in messages) {
                 if (!NotificationFilter.shouldForward(msg.title, msg.content)) continue
                 // For SMS apps, each message must itself come from a bank sender.
                 val msgBank = if (msg.fromMessagingStyle) BankSources.match(pkg, msg.title) ?: bank else bank
                 val postedAt = if (msg.fromMessagingStyle && msg.discriminator > 0) msg.discriminator else sbn.postTime
-                repo.record(pkg, sbn.key, msgBank, msg, postedAt)
+                repo.record(pkg, sbn.key, msgBank, msg, postedAt, raw)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to handle notification from ${sbn.packageName}", e)

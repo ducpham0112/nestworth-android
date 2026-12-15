@@ -17,6 +17,7 @@ class LedgerRepository(private val context: Context) {
         bank: BankMatch,
         msg: ExtractedMessage,
         postedAt: Long,
+        rawJson: String? = null,
     ): Long? {
         val uid = eventUid(packageName, notificationKey, msg)
         val rowId = dao.insert(
@@ -30,6 +31,7 @@ class LedgerRepository(private val context: Context) {
                 text = msg.content,
                 hasAmount = NotificationFilter.hasAmount(msg.content),
                 postedAt = postedAt,
+                rawJson = rawJson,
             )
         )
         if (rowId == -1L) return null

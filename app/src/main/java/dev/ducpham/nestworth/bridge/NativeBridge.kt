@@ -72,7 +72,7 @@ class NativeBridge(
         val cfg = SyncConfig(context)
         return JSONObject()
             .put("notificationAccessGranted", isAccessGranted())
-            .put("syncConfigured", cfg.isConfigured)
+            .put("loggedIn", cfg.isConfigured)
             .put("webhookUrl", cfg.webhookUrl)
             .put("ledgerCounts", counts)
             .put("appVersion", BuildConfig.VERSION_NAME)
@@ -85,9 +85,8 @@ class NativeBridge(
     }
 
     private suspend fun configure(params: JSONObject): Int {
-        val apiKey = params.optString("apiKey")
         val url = params.optString("webhookUrl").takeIf { it.isNotBlank() }
-        require(SyncConfig(context).save(apiKey, url)) { "apiKey is empty or webhookUrl is not allowed" }
+        require(SyncConfig(context).saveWebhookUrl(url)) { "webhookUrl is not allowed" }
         // Anything recorded before the key existed is sent now.
         return SyncScheduler.enqueueAllUnsynced(context)
     }
