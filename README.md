@@ -56,7 +56,7 @@ keytool -genkeypair -v -keystore release.jks -alias nestworth -keyalg RSA -keysi
 
 ## Self-update
 
-Release builds check `GET https://nestworth.ducpham.dev/api/android/latest` on start (at most every 6 hours).
+Release builds check `GET https://nestworth.ducpham.dev/api/v1/android/latest` on start (at most every 6 hours).
 When a newer `versionCode` exists the app asks, downloads the APK from the NestWorth host, checks SHA-256 and
 the signing certificate, then installs it with PackageInstaller.
 
@@ -64,7 +64,8 @@ the signing certificate, then installs it with PackageInstaller.
 - Android 12+: once NestWorth itself has installed an update, later updates install without a prompt.
 - After installing, Android closes the app; open it again.
 - The web app can also call `getUpdateStatus`, `checkForUpdate`, `installUpdate` (see docs/WEB_BRIDGE.md).
-- Backend endpoints: see docs/BACKEND_CONTRACT.md → *App self-update endpoints*.
+- Backend endpoints (repo `so-chi-tieu`): see docs/BACKEND_CONTRACT.md → *App self-update endpoints*. They
+  require the user to be logged in to the web app.
 
 ## First run on a phone
 

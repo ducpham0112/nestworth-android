@@ -2,7 +2,7 @@ package dev.ducpham.nestworth.update
 
 import org.json.JSONObject
 
-/** Response of GET /api/android/latest (see docs/BACKEND_CONTRACT.md). */
+/** Response of GET /api/v1/android/latest (see docs/BACKEND_CONTRACT.md). */
 data class UpdateManifest(
     val versionCode: Int,
     val versionName: String,

@@ -61,8 +61,10 @@ Never return 4xx for text that is valid but unparseable: store it raw and handle
 
 # App self-update endpoints
 
-The GitHub repo is private, so the app never talks to GitHub. The backend holds a GitHub token (fine-grained,
-**read-only "Contents"** on `ducpham0112/nestworth-android`) and serves the latest release.
+Implemented in the backend repo `ducpham0112/so-chi-tieu` (`apps/api/src/android-release.ts`, setup in
+`apps/api/ANDROID_UPDATE.md`). The GitHub repo is private, so the app never talks to GitHub. The backend holds a
+fine-grained GitHub token (**Contents: read-only** on `ducpham0112/nestworth-android`, env
+`ANDROID_RELEASE_TOKEN`) and serves the latest release.
 
 CI publishes one GitHub Release per signed build of `main`, tagged `android-v1.4.<run>`, with two assets:
 - `nestworth-1.4.<run>.apk` (release-signed)
@@ -72,10 +74,10 @@ CI publishes one GitHub Release per signed build of `main`, tagged `android-v1.4
    "notes": "commit message", "mandatory": false, "apkAsset": "nestworth-1.4.42.apk", "commit": "<sha>"}
   ```
 
-Both endpoints accept the logged-in web session cookie **or** `Authorization: Bearer <device API key>`;
-otherwise `401`.
+Both endpoints require the logged-in web session (cookie `sid`, sent by the app from the WebView cookie
+store); otherwise `401`.
 
-## `GET /api/android/latest`
+## `GET /api/v1/android/latest`
 
 1. `GET https://api.github.com/repos/ducpham0112/nestworth-android/releases/latest` (cache ~5 min).
 2. Download its `latest.json` asset (`GET /repos/{o}/{r}/releases/assets/{id}` with
@@ -83,12 +85,13 @@ otherwise `401`.
 3. Respond `200`:
    ```json
    {"versionCode": 42, "versionName": "1.4.42", "sha256": "<hex>", "size": 1054288, "notes": "...",
-    "mandatory": false, "apkUrl": "https://nestworth.ducpham.dev/api/android/apk/42"}
+    "mandatory": false, "apkUrl": "https://nestworth.ducpham.dev/api/v1/android/apk/42"}
    ```
    `apkUrl` **must** be on `nestworth.ducpham.dev` (the app refuses any other host). Set `mandatory: true` to
-   force an update (no "Later" button). No release yet → `404` or `204`.
+   force an update (no "Later" button). Not configured or no release yet → `404`; GitHub unreachable → `502`
+   (the app ignores both on automatic checks).
 
-## `GET /api/android/apk/{versionCode}`
+## `GET /api/v1/android/apk/{versionCode}`
 
 Find the release whose `latest.json` has that `versionCode`, then stream the APK asset
 (`Accept: application/octet-stream`, follow the redirect) with `Content-Type:

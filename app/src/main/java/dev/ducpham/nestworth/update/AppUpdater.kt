@@ -12,7 +12,6 @@ import android.provider.Settings
 import android.webkit.CookieManager
 import dev.ducpham.nestworth.AppConfig
 import dev.ducpham.nestworth.BuildConfig
-import dev.ducpham.nestworth.data.SyncConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -167,10 +166,9 @@ class AppUpdater(context: Context) {
         }
     }
 
-    /** Session cookie of the logged-in web app, plus the device API key when sync is configured. */
+    /** The backend serves updates to logged-in users only: send the web app's session cookie. */
     private fun authed(b: Request.Builder): Request.Builder {
         CookieManager.getInstance().getCookie(AppConfig.APP_URL)?.let { b.header("Cookie", it) }
-        SyncConfig(ctx).apiKey.takeIf { it.isNotBlank() }?.let { b.header("Authorization", "Bearer $it") }
         return b.header("User-Agent", "NestWorthAndroid/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
     }
 

@@ -8,7 +8,7 @@ class UpdateManifestTest {
 
     @Test fun `parses a valid manifest`() {
         val m = UpdateManifest.parse(
-            """{"versionCode":12,"versionName":"1.4.12","apkUrl":"https://nestworth.ducpham.dev/api/android/apk/12",
+            """{"versionCode":12,"versionName":"1.4.12","apkUrl":"https://nestworth.ducpham.dev/api/v1/android/apk/12",
                "sha256":"${sha.uppercase()}","size":123,"notes":"fix","mandatory":true}"""
         )!!
         assertEquals(12, m.versionCode)
