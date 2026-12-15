@@ -7,6 +7,7 @@ object AppConfig {
     const val APP_ORIGIN = "https://$APP_HOST"
     const val APP_URL = "$APP_ORIGIN/"
     const val DEFAULT_WEBHOOK_URL = "$APP_ORIGIN/api/webhooks/mobile-notification"
+    const val UPDATE_MANIFEST_URL = "$APP_ORIGIN/api/v1/android/latest"
 
     /** Hosts the webhook may point to. Anything else is refused, even if the web page asks. */
     private val WEBHOOK_HOSTS = setOf(APP_HOST)

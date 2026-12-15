@@ -11,6 +11,9 @@ import android.util.Log
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.ProgressBar
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
@@ -18,6 +21,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import dev.ducpham.nestworth.bridge.NativeBridge
 import dev.ducpham.nestworth.service.BankNotificationListener
+import dev.ducpham.nestworth.update.AppUpdater
+import dev.ducpham.nestworth.update.UpdateManifest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,6 +30,9 @@ import kotlinx.coroutines.withContext
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val updater by lazy { AppUpdater(this) }
+    private var pendingUpdate: UpdateManifest? = null
+    private var updateInProgress = false
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data))
@@ -101,7 +109,7 @@ class MainActivity : AppCompatActivity() {
             Log.w(TAG, "WebMessageListener not supported; native bridge disabled")
             return
         }
-        val bridge = NativeBridge(applicationContext)
+        val bridge = NativeBridge(applicationContext) { force -> withContext(Dispatchers.Main) { runUpdateFlow(force) } }
         WebViewCompat.addWebMessageListener(webView, "NativeBridge", setOf(AppConfig.APP_ORIGIN)) {
                 _, message, sourceOrigin, isMainFrame, replyProxy ->
             val data = message.data ?: return@addWebMessageListener
@@ -137,10 +145,76 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (updater.isEnabled && !updateInProgress) {
+            val pending = pendingUpdate
+            if (pending != null && packageManager.canRequestPackageInstalls()) {
+                // Back from "Install unknown apps" settings.
+                lifecycleScope.launch { install(pending) }
+            } else if (updater.isCheckDue()) {
+                lifecycleScope.launch { runUpdateFlow(force = false) }
+            }
+        }
         if (NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)) {
             NotificationListenerService.requestRebind(ComponentName(this, BankNotificationListener::class.java))
         }
     }
+
+    /**
+     * Checks for a newer release and, after the user agrees, downloads and installs it.
+     * Automatic checks (force = false) stay quiet on errors and do not re-offer a version the user postponed,
+     * unless it is mandatory.
+     * @return true when an update was found.
+     */
+    private suspend fun runUpdateFlow(force: Boolean): Boolean {
+        if (updateInProgress) return true
+        val m = try { updater.checkForUpdate() } catch (e: Exception) {
+            Log.w(TAG, "Update check failed", e)
+            if (force) toast("Không kiểm tra được bản cập nhật: ${e.message}")
+            return false
+        } ?: run { if (force) toast("Bạn đang dùng bản mới nhất"); return false }
+        if (!force && !m.mandatory && m.versionCode == updater.skippedVersionCode) return true
+
+        val msg = buildString {
+            append("Phiên bản ${m.versionName} đã sẵn sàng (bạn đang dùng ${BuildConfig.VERSION_NAME}).")
+            if (m.notes.isNotBlank()) append("\n\n").append(m.notes.take(800))
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Có bản cập nhật")
+            .setMessage(msg)
+            .setCancelable(!m.mandatory)
+            .setPositiveButton("Cập nhật") { _, _ -> lifecycleScope.launch { install(m) } }
+            .apply {
+                if (!m.mandatory) setNegativeButton("Để sau") { _, _ -> updater.skippedVersionCode = m.versionCode }
+            }
+            .show()
+        return true
+    }
+
+    private suspend fun install(m: UpdateManifest) {
+        updateInProgress = true
+        pendingUpdate = null
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100; isIndeterminate = m.size <= 0; setPadding(48, 32, 48, 0)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Đang tải ${m.versionName}…")
+            .setView(bar)
+            .setCancelable(false)
+            .show()
+        val result = updater.downloadAndInstall(m) { pct -> runOnUiThread { bar.isIndeterminate = false; bar.progress = pct } }
+        dialog.dismiss()
+        updateInProgress = false
+        when (result) {
+            is AppUpdater.InstallResult.Started -> toast("Đang cài đặt… mở lại NestWorth sau khi cài xong")
+            is AppUpdater.InstallResult.NeedsInstallPermission -> {
+                pendingUpdate = m
+                toast("Bật \"Cho phép từ nguồn này\" rồi quay lại NestWorth")
+            }
+            is AppUpdater.InstallResult.Error -> toast("Cập nhật thất bại: ${result.message}")
+        }
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
