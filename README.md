@@ -28,9 +28,47 @@ Requirements: JDK 17, Android SDK 35.
 ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## CI (GitHub Actions)
+
+`.github/workflows/android.yml` runs on every push, PR and `v*` tag:
+
+- unit tests, lint, debug APK (`nestworth-debug-<run>` artifact; package `dev.ducpham.nestworth.debug`)
+- release APK (`nestworth-release-<run>` artifact), signed when the secrets below exist
+- `versionCode` = workflow run number, `versionName` = `1.4.<run>`
+- on `main` (and `v*` tags), when signed: a GitHub Release with the APK and `latest.json`, which the app's
+  self-updater picks up through the backend
+
+Repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `NESTWORTH_KEYSTORE_BASE64` | `base64 -w0 release.jks` |
+| `NESTWORTH_KEYSTORE_PASSWORD` | keystore password |
+| `NESTWORTH_KEY_ALIAS` | key alias |
+| `NESTWORTH_KEY_PASSWORD` | key password |
+
+Create the keystore once and keep a backup: **an app signed with a different key can never update the
+installed one** (you would have to uninstall and lose the local ledger).
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias nestworth -keyalg RSA -keysize 4096 -validity 10000
+```
+
+## Self-update
+
+Release builds check `GET https://nestworth.ducpham.dev/api/android/latest` on start (at most every 6 hours).
+When a newer `versionCode` exists the app asks, downloads the APK from the NestWorth host, checks SHA-256 and
+the signing certificate, then installs it with PackageInstaller.
+
+- First update: Android asks once to allow *Install unknown apps* for NestWorth, then shows its install prompt.
+- Android 12+: once NestWorth itself has installed an update, later updates install without a prompt.
+- After installing, Android closes the app; open it again.
+- The web app can also call `getUpdateStatus`, `checkForUpdate`, `installUpdate` (see docs/WEB_BRIDGE.md).
+- Backend endpoints: see docs/BACKEND_CONTRACT.md → *App self-update endpoints*.
+
 ## First run on a phone
 
-1. Install the APK and open the app; log in to NestWorth (username/password).
+1. Install the **release** APK (from the GitHub Release or the CI artifact) and open the app; log in to NestWorth (username/password).
 2. Grant **Notification access** (the web app calls `openNotificationAccessSettings`).
    - **Android 13+ with a sideloaded APK:** the switch is greyed out ("Restricted setting"). Open
      *App info → ⋮ → Allow restricted settings* first (`openAppDetailsSettings`), then grant access.

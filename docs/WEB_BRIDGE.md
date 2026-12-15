@@ -42,5 +42,8 @@ const nativeCall = (() => {
 | `getLedger` | `{limit?: 1..200}` | array of ledger rows |
 | `retryUnsynced` | – | number of PENDING/RETRYING/FAILED entries queued again |
 | `getSeenPackages` | – | array of package names that posted notifications |
+| `getUpdateStatus` | – | `{enabled, versionCode, versionName, lastCheckAt}` (`enabled` is false on debug builds) |
+| `checkForUpdate` | – | `{versionCode, versionName, size, notes, mandatory}` when newer, else `null` |
+| `installUpdate` | – | `true` if an update was found (the app then shows its own confirm/progress UI) |
 
 Re-check `getStatus` on `visibilitychange` to notice when the user returns from Settings.

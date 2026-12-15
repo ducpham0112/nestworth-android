@@ -10,6 +10,7 @@ import dev.ducpham.nestworth.data.AppDatabase
 import dev.ducpham.nestworth.data.SeenPackages
 import dev.ducpham.nestworth.data.SyncConfig
 import dev.ducpham.nestworth.sync.SyncScheduler
+import dev.ducpham.nestworth.update.AppUpdater
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,7 +21,12 @@ import org.json.JSONObject
  * Request:  {"id": <any>, "method": "<name>", "params": {...}}
  * Response: {"id": <same>, "ok": true, "result": ...} | {"id": <same>, "ok": false, "error": "..."}
  */
-class NativeBridge(private val context: Context) {
+class NativeBridge(
+    private val context: Context,
+    /** Shows the native update flow (confirm, progress, install). Returns false when no update is available. */
+    private val startUpdate: suspend (force: Boolean) -> Boolean = { false },
+) {
+    private val updater = AppUpdater(context)
 
     suspend fun handle(raw: String): String {
         val req = try { JSONObject(raw) } catch (e: Exception) { return error(null, "Invalid JSON") }
@@ -39,6 +45,13 @@ class NativeBridge(private val context: Context) {
                 "getLedger" -> ledger(params.optInt("limit", 50))
                 "retryUnsynced" -> SyncScheduler.enqueueAllUnsynced(context)
                 "getSeenPackages" -> JSONArray(SeenPackages(context).all())
+                "getUpdateStatus" -> JSONObject()
+                    .put("enabled", updater.isEnabled)
+                    .put("versionCode", BuildConfig.VERSION_CODE)
+                    .put("versionName", BuildConfig.VERSION_NAME)
+                    .put("lastCheckAt", updater.lastCheckAt)
+                "checkForUpdate" -> if (updater.isEnabled) updater.checkForUpdate()?.toJson() else null
+                "installUpdate" -> startUpdate(true)
                 else -> return error(id, "Unknown method")
             }
             JSONObject().put("id", id).put("ok", true).put("result", result ?: JSONObject.NULL).toString()
