@@ -12,12 +12,31 @@ android {
         applicationId = "dev.ducpham.nestworth"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.4.0"
+        // CI passes the run number so every build installs over the previous one.
+        versionCode = (System.getenv("NESTWORTH_VERSION_CODE") ?: "4").toInt()
+        versionName = System.getenv("NESTWORTH_VERSION_NAME") ?: "1.4.0"
     }
 
+    // Release signing comes from environment variables (set by CI from repository secrets).
+    // Without them, assembleRelease produces an unsigned APK.
+    val keystorePath = System.getenv("NESTWORTH_KEYSTORE_PATH")
+    val releaseSigning = if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+        signingConfigs.create("release") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("NESTWORTH_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("NESTWORTH_KEY_ALIAS")
+            keyPassword = System.getenv("NESTWORTH_KEY_PASSWORD")
+        }
+    } else null
+
     buildTypes {
+        debug {
+            // Lets a debug build sit next to the release build; debug builds never self-update.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
+            signingConfig = releaseSigning
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
