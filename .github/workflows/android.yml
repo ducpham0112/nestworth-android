@@ -1,8 +1,9 @@
 name: Android build
 
 on:
+  # Branches are built through their pull request; push builds only main (which publishes releases) and tags.
   push:
-    branches: ["**"]
+    branches: [main]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
