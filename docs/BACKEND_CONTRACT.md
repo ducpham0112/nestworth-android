@@ -1,10 +1,15 @@
-# NestWorth Backend — Mobile Notification Webhook Contract (v2)
+# NestWorth Backend — Mobile Notification Contract (v3)
 
-## Endpoint: `POST /api/webhooks/mobile-notification`
+**Current phase: logging only.** The backend (`ducpham0112/so-chi-tieu`, `apps/api/src/android-notifications.ts`)
+stores every notification the app sends, raw, so parsers can be written from real samples. It does not create
+transactions yet. The "Processing" section below is the target design for after the samples are reviewed.
+
+## Endpoint: `POST /api/v1/android/notifications`
 
 Headers:
-- `Authorization: Bearer <API_KEY>` — one key per device, revocable, tied to the user account.
+- `Cookie: sid=…` — the web session from the WebView cookie store (the user must be logged in). No API key.
 - `Idempotency-Key: <eventUid>`
+- No `Origin` header (native request); the backend exempts this path from its Origin check, like bank imports.
 
 Body:
 ```json
@@ -15,23 +20,39 @@ Body:
   "channel": "APP | SMS",
   "packageName": "com.VCB",
   "title": "Biến động số dư",
-  "text": "raw notification text, unparsed",
+  "text": "notification text as extracted by the app (≤ 8000 chars)",
   "hasAmount": true,
   "postedAt": "2026-12-15T07:02:11.123Z",
-  "appVersion": "1.4.0"
+  "appVersion": "1.4.0",
+  "raw": {
+    "key": "0|com.VCB|123|null|10123", "id": 123, "tag": null, "postTime": 1797304931123,
+    "groupKey": "…", "isOngoing": false, "isClearable": true, "isGroup": false,
+    "when": 1797304931000, "category": "msg", "channelId": "transaction", "group": null, "sortKey": null,
+    "flags": 16, "visibility": 0, "number": 0, "color": 0, "tickerText": null, "hasPublicVersion": false,
+    "actions": ["Xem"],
+    "extras": { "android.title": "…", "android.text": "…", "android.bigText": "…", "android.template": "…",
+                "android.messages": [{ "text": "…", "time": 0, "sender": "…" }], "…": "every other extra" }
+  }
 }
 ```
 
-`hasAmount` is only a hint. The device forwards **every** non-OTP notification from a bank source, including
-promotions and system notices: classification is the backend's job.
+`raw` holds everything readable from the notification: all extras (strings, numbers, booleans, string arrays,
+nested bundles such as MessagingStyle messages; images/icons only as a type name like `"<Icon>"`), strings capped at
+4000 chars, total ≤ 60 KB (largest extras replaced by `"<dropped: too large>"` and `"truncated": true`).
+
+`hasAmount` is only a hint. The device forwards **every** non-OTP notification from a bank source (bank app, or
+SMS app with a bank sender), including promotions and system notices. OTP / authentication messages never leave
+the phone.
+
+Read samples back (logged-in browser): `GET /api/v1/android/notifications?limit=1000&bank=VCB&before=<ISO>`.
 
 ## Responses (the device's retry behaviour depends on them)
 
 | Case | Status | Device |
 |---|---|---|
-| Stored (new or duplicate `eventUid`) | `200` | SYNCED |
+| Stored (new, or duplicate `eventUid` → `{"stored": false}`) | `200` | SYNCED |
 | Stored but could not be parsed / not a transaction | `200` (`{"parsed": false}`) | SYNCED |
-| Bad or revoked key | `401` / `403` | retries with backoff (up to 25 attempts) |
+| Not logged in / session expired | `401` / `403` | retries with backoff (up to 25 attempts); also re-sent after the next login |
 | Rate limited / server error | `429` / `5xx` | retries |
 | Malformed body | `400` / `422` | FAILED; only a manual retry resends it |
 

@@ -20,6 +20,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import dev.ducpham.nestworth.bridge.NativeBridge
+import dev.ducpham.nestworth.data.LedgerStatus
+import dev.ducpham.nestworth.data.SyncConfig
+import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.service.BankNotificationListener
 import dev.ducpham.nestworth.update.AppUpdater
 import dev.ducpham.nestworth.update.UpdateManifest
@@ -66,6 +69,16 @@ class MainActivity : AppCompatActivity() {
                 if (AppConfig.isAppUrl(url.toString())) return false
                 openExternally(url)
                 return true
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                // After login the session cookie exists: send what was recorded while logged out.
+                if (AppConfig.isAppUrl(url)) lifecycleScope.launch(Dispatchers.IO) {
+                    CookieManager.getInstance().flush()
+                    if (SyncConfig(applicationContext).isConfigured) {
+                        SyncScheduler.enqueueByStatus(applicationContext, listOf(LedgerStatus.PENDING, LedgerStatus.RETRYING))
+                    }
+                }
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
