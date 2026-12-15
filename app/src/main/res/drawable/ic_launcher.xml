@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- NestWorth brand mark (public/mark.svg in so-chi-tieu), light theme colors. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#1F6F5C" android:pathData="M24,2a22,22 0,1 0,0.01 0z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M12,26 L24,14 L36,26 L33,26 L33,35 L27,35 L27,28 L21,28 L21,35 L15,35 L15,26z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <path android:fillColor="#ECFDF5"
+        android:pathData="M512,0 A512,512 0 1,0 512.01,0 Z" />
+    <path android:strokeColor="#065F46" android:strokeWidth="44"
+        android:strokeLineCap="butt" android:strokeLineJoin="miter"
+        android:pathData="M318,504 V734 H706 V504" />
+    <path android:strokeColor="#065F46" android:strokeWidth="44"
+        android:strokeLineCap="square" android:strokeLineJoin="miter"
+        android:pathData="M240,572 L512,300 L784,572" />
+    <path android:strokeColor="#065F46" android:strokeWidth="44"
+        android:strokeLineCap="butt"
+        android:pathData="M654,442 L764,332" />
+    <path android:fillColor="#065F46"
+        android:pathData="M810,286 L694,316 L780,402 Z" />
+    <path android:fillColor="#065F46"
+        android:pathData="M386,600 H446 V714 H386 Z" />
+    <path android:fillColor="#065F46"
+        android:pathData="M482,544 H542 V714 H482 Z" />
+    <path android:fillColor="#F59E0B"
+        android:pathData="M578,482 H638 V714 H578 Z" />
 </vector>
