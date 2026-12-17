@@ -15,13 +15,14 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import dev.ducpham.nestworth.bridge.NativeBridge
 import dev.ducpham.nestworth.data.LedgerStatus
 import dev.ducpham.nestworth.data.SyncConfig
+import dev.ducpham.nestworth.permission.AppPermissions
+import dev.ducpham.nestworth.permission.PermissionPrompter
 import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.service.BankNotificationListener
 import dev.ducpham.nestworth.update.AppUpdater
@@ -36,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     private val updater by lazy { AppUpdater(this) }
     private var pendingUpdate: UpdateManifest? = null
     private var updateInProgress = false
+    private val permissionPrompter = PermissionPrompter(this)
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data))
@@ -167,9 +169,20 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch { runUpdateFlow(force = false) }
             }
         }
-        if (NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)) {
+        if (AppPermissions.hasNotificationAccess(this)) {
             NotificationListenerService.requestRebind(ComponentName(this, BankNotificationListener::class.java))
         }
+        if (!updateInProgress) {
+            // Tapping the reminder notification shows the dialog even though that reminder was just counted.
+            val fromReminder = intent.getBooleanExtra(EXTRA_CHECK_PERMISSIONS, false)
+            intent.removeExtra(EXTRA_CHECK_PERMISSIONS)
+            permissionPrompter.check(force = fromReminder)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     /**
@@ -240,5 +253,8 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private companion object { const val TAG = "NestWorthMain" }
+    companion object {
+        const val EXTRA_CHECK_PERMISSIONS = "checkPermissions"
+        private const val TAG = "NestWorthMain"
+    }
 }

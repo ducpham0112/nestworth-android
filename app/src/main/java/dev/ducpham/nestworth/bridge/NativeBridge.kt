@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.core.app.NotificationManagerCompat
 import dev.ducpham.nestworth.BuildConfig
 import dev.ducpham.nestworth.data.AppDatabase
 import dev.ducpham.nestworth.data.SeenPackages
 import dev.ducpham.nestworth.data.SyncConfig
+import dev.ducpham.nestworth.permission.AppPermissions
 import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.update.AppUpdater
 import org.json.JSONArray
@@ -63,15 +63,14 @@ class NativeBridge(
     private fun error(id: Any?, msg: String) =
         JSONObject().put("id", id ?: JSONObject.NULL).put("ok", false).put("error", msg).toString()
 
-    private fun isAccessGranted() =
-        NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
-
     private suspend fun status(): JSONObject {
         val counts = JSONObject()
         AppDatabase.getInstance(context).ledgerDao().countByStatus().forEach { counts.put(it.status, it.count) }
         val cfg = SyncConfig(context)
         return JSONObject()
-            .put("notificationAccessGranted", isAccessGranted())
+            .put("notificationAccessGranted", AppPermissions.hasNotificationAccess(context))
+            .put("batteryUnrestricted", AppPermissions.isBatteryUnrestricted(context))
+            .put("notificationsEnabled", AppPermissions.canPostReminder(context))
             .put("loggedIn", cfg.isConfigured)
             .put("webhookUrl", cfg.webhookUrl)
             .put("ledgerCounts", counts)

@@ -33,7 +33,7 @@ const nativeCall = (() => {
 
 | Method | Params | Result |
 |---|---|---|
-| `getStatus` | – | `{notificationAccessGranted, loggedIn, webhookUrl, ledgerCounts:{PENDING,RETRYING,SYNCED,FAILED}, appVersion, sdkInt}` |
+| `getStatus` | – | `{notificationAccessGranted, batteryUnrestricted, notificationsEnabled, loggedIn, webhookUrl, ledgerCounts:{PENDING,RETRYING,SYNCED,FAILED}, appVersion, sdkInt}` |
 | `openNotificationAccessSettings` | – | `true` |
 | `openAppDetailsSettings` | – | `true` (for "Allow restricted settings" on Android 13+) |
 | `openBatteryOptimizationSettings` | – | `true` |
