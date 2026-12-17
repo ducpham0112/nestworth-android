@@ -32,7 +32,8 @@ Thay đổi nhỏ không đổi hành vi (sửa chính tả, sửa tài liệu, 
 
 ## Nhánh và worktree
 
-- **Không commit hay push thẳng `main`.** Mọi thay đổi đi qua nhánh riêng và PR.
+- **Không commit hay push thẳng `main` khi thay đổi có mã (Kotlin, XML, Gradle, CI).** Các thay đổi đó đi qua nhánh riêng và PR.
+- **Thay đổi chỉ là tài liệu** (`*.md`, không đổi mã hay cấu hình build) được commit thẳng vào `main`, không cần PR. Ví dụ: AGENTS.md, LEDGER.md, README.md, docs/. Vẫn cập nhật LEDGER.md nếu có quyết định mới trong cùng commit.
 - Tên nhánh: `claude/<chủ-đề>` cho việc của agent, `feat/<chủ-đề>` cho tính năng dài. Chữ thường không dấu, nối bằng gạch ngang, mô tả nội dung, ví dụ `feat/permission-reminder`. Không dùng tên tự sinh kiểu `claude/clever-mccarthy-3atdg9`.
 - Mỗi phiên agent làm việc trong worktree riêng, không sửa trực tiếp checkout chính:
   ```bash
