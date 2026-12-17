@@ -78,6 +78,10 @@ the signing certificate, then installs it with PackageInstaller.
      *App info → ⋮ → Allow restricted settings* first (`openAppDetailsSettings`), then grant access.
 3. Exclude the app from battery optimisation (`openBatteryOptimizationSettings`), and on Xiaomi/Oppo/Vivo also
    enable *Autostart*. Otherwise the OEM may kill the listener.
+   The app itself also checks notification access, battery restrictions and permission to post notifications.
+   While one is missing it reminds you at most once every 2 days (a setup guide in the app with a button to each settings screen, or a system notification
+   that opens it).
+   *Autostart* cannot be checked, so it is never part of the reminder.
 4. Stay logged in to NestWorth in the app: uploads use the web session cookie. Notifications recorded while
    logged out are sent after the next page load once logged in.
 5. In each bank app, turn on transaction notifications (biến động số dư / OTT) and make sure the notification
