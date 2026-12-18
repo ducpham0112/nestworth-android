@@ -32,17 +32,9 @@ Thay đổi nhỏ không đổi hành vi (sửa chính tả, sửa tài liệu, 
 
 ## Agent và skill
 
-Tính năng chạy cùng web ở `/Users/admin/code/so-chi-tieu` (xem mục "Quy trình làm tính năng (nhiều agent)" trong AGENTS.md của repo đó). Agent ở `~/.claude/agents/`:
-
-| Bước | Agent (model) | Skill nạp sẵn |
-|---|---|---|
-| Spec | `product-designer` (opus) | `brainstorming` |
-| Thiết kế | `ux-ui` (sonnet) | `brainstorming` |
-| Code Android | `dev-android` (sonnet) | `test-driven-development`, `verification-before-completion` |
-| Kiểm thử | `qa` (haiku) | `verification-before-completion`, `systematic-debugging` |
+Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm ở mục "Quy trình làm tính năng (nhiều agent)" và "Skill" trong AGENTS.md của repo web `/Users/admin/code/nestworth`; không lặp lại ở đây. Agent ở `~/.claude/agents/`. Riêng Android dùng `dev-android` thay `dev-web`.
 
 - Agent chính dùng `writing-plans`, `executing-plans` hoặc `subagent-driven-development`, `dispatching-parallel-agents`, `receiving-code-review`. `dev-android` thêm `using-git-worktrees`, `systematic-debugging` (khi sửa bug), `finishing-a-development-branch` khi cần.
-- Mọi agent dùng Caveman: output ngắn, đủ dữ kiện kỹ thuật, bằng chứng, bước tiếp theo.
 - Đổi bridge ảnh hưởng web thì báo agent chính để giao `dev-web`. Cổng duyệt spec, plan và merge như mục Quy trình làm tính năng; người dùng tự merge PR.
 
 ## Nhánh và worktree
