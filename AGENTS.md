@@ -28,13 +28,13 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ 
 6. **PR:** push nhánh, mở PR vào `main` theo mẫu ở mục PR. Báo số PR cho người dùng.
 7. **Merge:** người dùng tự merge, khi CI của commit cuối đạt. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
 
-Thay đổi nhỏ không đổi hành vi bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
+Định tuyến theo loại yêu cầu (requirement, chỉ UI, bug, nhỏ) nằm ở mục "Quy trình làm việc (nhiều agent)" của AGENTS.md repo web. Tóm tắt: spec và plan do `product-designer` viết; bug do `product-designer` tái hiện rồi dev sửa; bug hoặc tính năng nhỏ không cần spec (plan ngắn, người dùng duyệt); thay đổi không đổi hành vi (chính tả, tài liệu, CI) bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
 
 ## Agent và skill
 
-Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm ở mục "Quy trình làm tính năng (nhiều agent)" và "Skill" trong AGENTS.md của repo web `/Users/admin/code/nestworth`; không lặp lại ở đây. Agent ở `~/.claude/agents/`. Riêng Android dùng `dev-android` thay `dev-web`.
+Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm ở mục "Quy trình làm việc (nhiều agent)" và "Skill" trong AGENTS.md của repo web `/Users/admin/code/nestworth`; không lặp lại ở đây. Agent ở `~/.claude/agents/`. Riêng Android dùng `dev-android` thay `dev-web`.
 
-- Agent chính dùng `writing-plans`, `executing-plans` hoặc `subagent-driven-development`, `dispatching-parallel-agents`, `receiving-code-review`. `dev-android` thêm `using-git-worktrees`, `systematic-debugging` (khi sửa bug), `finishing-a-development-branch` khi cần.
+- Agent chính dùng `executing-plans` hoặc `subagent-driven-development`, `dispatching-parallel-agents`, `receiving-code-review`. `product-designer` dùng `writing-plans` (plan). `dev-android` thêm `using-git-worktrees`, `systematic-debugging` (khi sửa bug), `finishing-a-development-branch` khi cần.
 - Đổi bridge ảnh hưởng web thì báo agent chính để giao `dev-web`. Cổng duyệt spec, plan và merge như mục Quy trình làm tính năng; người dùng tự merge PR.
 
 ## Nhánh và worktree
