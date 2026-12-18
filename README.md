@@ -17,8 +17,8 @@ Bank app / SMS notification
   → SweepWorker (hourly)       (re-enqueues PENDING/RETRYING entries whose job was lost)
 ```
 
-For now the backend only **logs** the raw notifications (phase 1); parsing (amount, currency, card, merchant,
-time) will be done **on the server** from those samples: see
+The backend stores each raw notification and parses it **on the server** (amount, currency, card, merchant,
+time); so far only the Techcombank app has a parser, other banks stay in the review queue: see
 [docs/BACKEND_CONTRACT.md](docs/BACKEND_CONTRACT.md). A bank changing its message format then needs a backend
 fix, not a new APK.
 

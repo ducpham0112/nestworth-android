@@ -2,12 +2,9 @@
 
 Đọc toàn bộ khi bắt đầu và sau mỗi lần compact context. Quy trình ở [AGENTS.md](AGENTS.md).
 
-## Điểm tiếp tục · 2026-12-17
+## Điểm tiếp tục · 2026-12-18
 
-- **D003 · Nhắc quyền thiếu** ở nhánh `feat/permission-reminder`, đã push và mở PR vào `main` cùng `AGENTS.md`, `LEDGER.md`. Chưa build hay test local vì máy không có JDK 17 và Android SDK; chờ CI trên PR.
-- Còn: xem kết quả CI, thử APK debug trên điện thoại, người dùng duyệt PR.
-
-Việc tiếp theo được phép: sửa lỗi CI trên chính nhánh này. Chỉ merge khi CI đạt và người dùng duyệt.
+- **D003 · Nhắc quyền thiếu:** PR #4 đã merge. Còn: thử APK trên điện thoại (hộp thoại hướng dẫn và nhắc 2 ngày/lần), người dùng xác nhận.
 
 ## Lịch sử quyết định
 
@@ -34,3 +31,4 @@ Thêm mục mới theo thứ tự, dùng mã duy nhất. Giữ mã và nội dun
 - Việc còn dở, vướng mắc và bước tiếp theo được phép
 | D008 | 2026-12-18 · Gỡ trùng lặp AGENTS.md với repo web | Người dùng yêu cầu rà tài liệu để không trùng thông tin. Bảng agent và skill lặp lại AGENTS.md của repo web nên thay bằng liên kết, giữ phần riêng Android (`dev-android`, báo agent chính khi đổi bridge). Sửa đường dẫn cũ `so-chi-tieu` thành `nestworth` (D392 của repo web). Chỉ đổi tài liệu, commit thẳng `main`. |
 | D009 | 2026-12-18 · Rule workflow chung | Rule workflow dùng chung chuyển sang `~/.claude/CLAUDE.md` (D400 của repo web). AGENTS.md chỉ giữ phần riêng Android và trỏ tới. Hai chỗ đổi theo rule chung: người dùng tự merge PR (trước đây cho merge khi người dùng yêu cầu), và bỏ dòng "chưa commit hay push nếu chưa được yêu cầu" vì rule chung là push sau khi xong. Chỉ đổi tài liệu, commit thẳng `main`. |
+| D010 | 2026-12-18 · Sửa tài liệu lỗi thời sau kiểm tra | README và BACKEND_CONTRACT ghi backend chỉ ghi log và chưa tạo giao dịch, trái với web (tự ghi, parser Techcombank; D362–D367 của repo web). Đã sửa theo apps/api/NOTIFICATIONS.md của web. Điểm tiếp tục D003 thu hẹp sau khi PR #4 merge: chỉ còn thử APK trên điện thoại. Chỉ đổi tài liệu, commit thẳng `main`. |

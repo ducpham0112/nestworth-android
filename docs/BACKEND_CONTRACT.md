@@ -1,8 +1,9 @@
 # NestWorth Backend — Mobile Notification Contract (v3)
 
-**Current phase: logging only.** The backend (`ducpham0112/so-chi-tieu`, `apps/api/src/android-notifications.ts`)
-stores every notification the app sends, raw, so parsers can be written from real samples. It does not create
-transactions yet. The "Processing" section below is the target design for after the samples are reviewed.
+**Current phase: server-side parsing.** The backend (`ducpham0112/so-chi-tieu`, `apps/api/src/android-notifications.ts`)
+stores every notification the app sends, raw, and parses it on the server. Only the Techcombank app has a parser so
+far; notifications that cannot be read or matched to a wallet stay in the review queue. Server behaviour is described
+in `apps/api/NOTIFICATIONS.md` of the web repo. The "Processing" section below is the processing design.
 
 ## Endpoint: `POST /api/v1/android/notifications`
 
