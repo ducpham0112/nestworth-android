@@ -33,3 +33,4 @@ Thêm mục mới theo thứ tự, dùng mã duy nhất. Giữ mã và nội dun
 - Bằng chứng, lệnh kiểm tra, kết quả thực tế và phần chưa kiểm tra
 - Việc còn dở, vướng mắc và bước tiếp theo được phép
 | D008 | 2026-12-18 · Gỡ trùng lặp AGENTS.md với repo web | Người dùng yêu cầu rà tài liệu để không trùng thông tin. Bảng agent và skill lặp lại AGENTS.md của repo web nên thay bằng liên kết, giữ phần riêng Android (`dev-android`, báo agent chính khi đổi bridge). Sửa đường dẫn cũ `so-chi-tieu` thành `nestworth` (D392 của repo web). Chỉ đổi tài liệu, commit thẳng `main`. |
+| D009 | 2026-12-18 · Rule workflow chung | Rule workflow dùng chung chuyển sang `~/.claude/CLAUDE.md` (D400 của repo web). AGENTS.md chỉ giữ phần riêng Android và trỏ tới. Hai chỗ đổi theo rule chung: người dùng tự merge PR (trước đây cho merge khi người dùng yêu cầu), và bỏ dòng "chưa commit hay push nếu chưa được yêu cầu" vì rule chung là push sau khi xong. Chỉ đổi tài liệu, commit thẳng `main`. |

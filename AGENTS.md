@@ -26,7 +26,7 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ 
 4. **Code:** làm trên nhánh riêng, theo plan đã duyệt. Thay đổi ngoài plan phải hỏi lại.
 5. **Kiểm thử:** chạy các lệnh ở mục Kiểm thử dưới đây, ghi kết quả.
 6. **PR:** push nhánh, mở PR vào `main` theo mẫu ở mục PR. Báo số PR cho người dùng.
-7. **Merge:** chỉ merge khi CI của commit cuối đạt và người dùng đã duyệt PR hoặc yêu cầu merge. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
+7. **Merge:** người dùng tự merge, khi CI của commit cuối đạt. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
 
 Thay đổi nhỏ không đổi hành vi (sửa chính tả, sửa tài liệu, chỉnh CI) có thể bỏ bước 1–3, nhưng vẫn làm trên nhánh và mở PR.
 
@@ -42,11 +42,7 @@ Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm �
 - **Không commit hay push thẳng `main` khi thay đổi có mã (Kotlin, XML, Gradle, CI).** Các thay đổi đó đi qua nhánh riêng và PR.
 - **Thay đổi chỉ là tài liệu** (`*.md`, không đổi mã hay cấu hình build) được commit thẳng vào `main`, không cần PR. Ví dụ: AGENTS.md, LEDGER.md, README.md, docs/. Vẫn cập nhật LEDGER.md nếu có quyết định mới trong cùng commit.
 - Tên nhánh: `claude/<chủ-đề>` cho việc của agent, `feat/<chủ-đề>` cho tính năng dài. Chữ thường không dấu, nối bằng gạch ngang, mô tả nội dung, ví dụ `feat/permission-reminder`. Không dùng tên tự sinh kiểu `claude/clever-mccarthy-3atdg9`.
-- Mỗi phiên agent làm việc trong worktree riêng, không sửa trực tiếp checkout chính:
-  ```bash
-  git fetch origin && git worktree add /private/tmp/nw-<chủ-đề> -b feat/<chủ-đề> origin/main
-  ```
-  Chạy `git worktree list` trước để không dùng chung nhánh hoặc thư mục với phiên khác. Một nhánh chỉ checkout ở một worktree. Xong việc và PR đã merge hoặc đóng thì `git worktree remove <đường-dẫn>`.
+- **Quy tắc workflow chung** (cập nhật nhánh chính, checkout chính luôn ở `main`, mọi việc trong worktree riêng, dọn worktree khi merge, push sau khi xong, người dùng tự merge, không ghi công AI, dọn tài liệu khi `main` có commit mới) nằm ở `~/.claude/CLAUDE.md`. Riêng repo này: `git worktree add /private/tmp/nw-<chủ-đề> -b feat/<chủ-đề> origin/main`; checkout chính là `/Users/admin/code/nestworth-android`.
 - Yêu cầu mới liên quan tới nhánh chưa merge (sửa tiếp, review, bổ sung) thì làm tiếp trên chính nhánh đó, không tạo nhánh mới. Không rõ thì hỏi người dùng.
 - Trước khi xin duyệt, merge `origin/main` vào nhánh nếu `main` đã đi tiếp. Không force-push `main`.
 
@@ -85,5 +81,4 @@ Mỗi nhánh push lên GitHub mở một PR mới vào `main`. Nhánh đã có P
 
 ## Ghi chú cho agent
 
-- Chưa commit hay push nếu người dùng chưa yêu cầu rõ.
 - Báo đúng kết quả: lệnh nào fail thì nói rõ kèm output, bước nào bỏ qua thì nói rõ.
