@@ -2,18 +2,18 @@
 
 ## Bắt đầu phiên
 
-1. Đọc toàn bộ [LEDGER.md](LEDGER.md) từ đĩa, và đọc lại sau mỗi lần compact context. Nếu nội dung bị cắt, đọc theo từng đoạn cho đến hết. Đọc thêm [README.md](README.md) và [docs/WEB_BRIDGE.md](docs/WEB_BRIDGE.md) nếu công việc liên quan tới bridge với web app.
+1. Agent chính đọc toàn bộ [LEDGER.md](LEDGER.md) từ đĩa, đọc lại sau mỗi lần compact context (từng đoạn nếu bị cắt). Subagent chỉ đọc các mã ghi trong brief. Đọc thêm [README.md](README.md) và [docs/WEB_BRIDGE.md](docs/WEB_BRIDGE.md) nếu công việc liên quan tới bridge với web app.
 2. Chạy `git status --short --branch`, `git log -3 --oneline`, `git worktree list`. Xem diff liên quan, kể cả tệp chưa được Git theo dõi. Không ghi đè công việc dở dang.
 3. Đối chiếu yêu cầu mới nhất của người dùng với trạng thái nhánh, PR đang mở và spec/plan đã duyệt (nếu có). Không tự coi bản nháp là đã duyệt.
 
 ## Ledger
 
-[LEDGER.md](LEDGER.md) là nhật ký quyết định. Ghi ngay mọi quyết định sản phẩm, kỹ thuật và quy trình, kể cả đổi ý, phương án bị loại và ngoại lệ. Không chờ đến cuối phiên.
+[LEDGER.md](LEDGER.md) là nhật ký quyết định. Agent chính ghi ngay mọi quyết định sản phẩm, kỹ thuật, kể cả đổi ý, phương án bị loại và ngoại lệ; subagent chỉ báo lại. Không ghi agents, workflow AI.
 
 - Mã quyết định không trùng giữa các nhánh. Trước khi đặt mã mới, lấy mã lớn nhất trên mọi nhánh remote rồi cộng một:
   `git fetch origin && for b in $(git branch -r --format='%(refname:short)' | grep -v HEAD); do git show $b:LEDGER.md 2>/dev/null; done | grep -o '^| D[0-9]*' | tr -dc '0-9\n' | sort -n | tail -1`
 - Cập nhật Điểm tiếp tục sau mỗi mốc, kết quả kiểm thử quan trọng, thay đổi trạng thái duyệt và trước bàn giao.
-- Khi commit thay đổi, đưa cả cập nhật LEDGER.md liên quan vào cùng commit.
+- Cập nhật ledger nằm cùng nhánh và PR với mã liên quan, ghi trước khi mở PR.
 - Chỉ ghi kết luận và lý do có thể kiểm chứng. Không lưu thông tin xác thực, keystore, mật khẩu hay dữ liệu cá nhân của người dùng.
 
 ## Quy trình làm tính năng
@@ -28,7 +28,7 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ 
 6. **PR:** push nhánh, mở PR vào `main` theo mẫu ở mục PR. Báo số PR cho người dùng.
 7. **Merge:** người dùng tự merge, khi CI của commit cuối đạt. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
 
-Thay đổi nhỏ không đổi hành vi (sửa chính tả, sửa tài liệu, chỉnh CI) có thể bỏ bước 1–3, nhưng vẫn làm trên nhánh và mở PR.
+Thay đổi nhỏ không đổi hành vi bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
 
 ## Agent và skill
 
@@ -39,12 +39,10 @@ Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm �
 
 ## Nhánh và worktree
 
-- **Không commit hay push thẳng `main` khi thay đổi có mã (Kotlin, XML, Gradle, CI).** Các thay đổi đó đi qua nhánh riêng và PR.
-- **Thay đổi chỉ là tài liệu** (`*.md`, không đổi mã hay cấu hình build) được commit thẳng vào `main`, không cần PR. Ví dụ: AGENTS.md, LEDGER.md, README.md, docs/. Vẫn cập nhật LEDGER.md nếu có quyết định mới trong cùng commit.
-- Tên nhánh: `claude/<chủ-đề>` cho việc của agent, `feat/<chủ-đề>` cho tính năng dài. Chữ thường không dấu, nối bằng gạch ngang, mô tả nội dung, ví dụ `feat/permission-reminder`. Không dùng tên tự sinh kiểu `claude/clever-mccarthy-3atdg9`.
-- **Quy tắc workflow chung** (cập nhật nhánh chính, checkout chính luôn ở `main`, mọi việc trong worktree riêng, dọn worktree khi merge, push sau khi xong, người dùng tự merge, không ghi công AI, dọn tài liệu khi `main` có commit mới) nằm ở `~/.claude/CLAUDE.md`. Riêng repo này: `git worktree add /private/tmp/nw-<chủ-đề> -b feat/<chủ-đề> origin/main`; checkout chính là `/Users/admin/code/nestworth-android`.
-- Yêu cầu mới liên quan tới nhánh chưa merge (sửa tiếp, review, bổ sung) thì làm tiếp trên chính nhánh đó, không tạo nhánh mới. Không rõ thì hỏi người dùng.
-- Trước khi xin duyệt, merge `origin/main` vào nhánh nếu `main` đã đi tiếp. Không force-push `main`.
+- Quy tắc chung: `~/.claude/CLAUDE.md`. Dưới đây chỉ là phần riêng repo này.
+- Checkout chính: `/Users/admin/code/nestworth-android`. Worktree: `git worktree add /private/tmp/nw-<chủ-đề> -b feat/<chủ-đề> origin/main` (hoặc `claude/<chủ-đề>`).
+- **Không commit hay push thẳng `main`** khi có mã (Kotlin, XML, Gradle, CI); chỉ `.md` thì được. Không force-push `main`.
+- Trước khi xin duyệt, merge `origin/main` vào nhánh nếu `main` đã đi tiếp.
 
 ## Kiểm thử
 
