@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import dev.ducpham.nestworth.bridge.NativeBridge
@@ -33,6 +34,7 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private lateinit var refreshLayout: SwipeRefreshLayout
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val updater by lazy { AppUpdater(this) }
     private var pendingUpdate: UpdateManifest? = null
@@ -48,7 +50,14 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        webView = WebView(this).also { setContentView(it) }
+        webView = WebView(this)
+        refreshLayout = SwipeRefreshLayout(this).apply {
+            addView(webView)
+            // Only pull to refresh at the top of the page, so scrolling up inside the page never reloads it.
+            setOnChildScrollUpCallback { _, _ -> webView.scrollY > 0 }
+            setOnRefreshListener { webView.reload() }
+        }
+        setContentView(refreshLayout)
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -74,6 +83,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
+                refreshLayout.isRefreshing = false
                 // After login the session cookie exists: send what was recorded while logged out.
                 if (AppConfig.isAppUrl(url)) lifecycleScope.launch(Dispatchers.IO) {
                     CookieManager.getInstance().flush()
@@ -84,7 +94,10 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                if (request?.isForMainFrame == true) showOffline(error?.description?.toString())
+                if (request?.isForMainFrame == true) {
+                    refreshLayout.isRefreshing = false
+                    showOffline(error?.description?.toString())
+                }
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
