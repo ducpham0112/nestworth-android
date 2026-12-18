@@ -22,6 +22,7 @@ Mã giữ theo thứ tự thời gian. Thay đổi quyết định cũ thì ghi 
 | D005 | Chốt | Repo có ledger riêng, theo mẫu của so-chi-tieu. Mục Ledger trong PR ghi mã quyết định và trạng thái duyệt. Mã không trùng với so-chi-tieu. |
 | D006 | Hoãn (2026-12-17, người dùng: “làm sau”) | Nút “Kết nối Push trên máy này” của web không chạy trong app Android vì WebView không hỗ trợ Web Push; thông báo lỗi nằm ở khung phía trên nên dễ không thấy (kết luận từ `apps/web/Settings.tsx` của so-chi-tieu, chưa thử trên máy thật). Hai hướng đã nêu, chưa chọn: (1) sửa web: trong app thay nút bằng hướng dẫn dùng Chrome hoặc Telegram và đưa lỗi xuống cạnh nút; (2) push thật trong app bằng FCM, cần spec. Dùng tạm: Push qua Chrome hoặc Telegram. |
 | D007 | 2026-12-18 · Agent và skill | Người dùng tạo 5 agent cấp user dùng chung web và Android, gán Caveman và Superpowers theo chức năng. AGENTS.md thêm mục Agent và skill, trỏ về quy trình nhiều agent ở repo so-chi-tieu (D391). Chỉ đổi tài liệu, commit thẳng `main`. |
+
 ## Mẫu ghi tiếp
 
 Thêm mục mới theo thứ tự, dùng mã duy nhất. Giữ mã và nội dung các quyết định còn giá trị. Cập nhật Điểm tiếp tục khi trạng thái thay đổi.
