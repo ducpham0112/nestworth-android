@@ -30,6 +30,21 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ 
 
 Thay đổi nhỏ không đổi hành vi (sửa chính tả, sửa tài liệu, chỉnh CI) có thể bỏ bước 1–3, nhưng vẫn làm trên nhánh và mở PR.
 
+## Agent và skill
+
+Tính năng chạy cùng web ở `/Users/admin/code/so-chi-tieu` (xem mục "Quy trình làm tính năng (nhiều agent)" trong AGENTS.md của repo đó). Agent ở `~/.claude/agents/`:
+
+| Bước | Agent (model) | Skill nạp sẵn |
+|---|---|---|
+| Spec | `product-designer` (opus) | `brainstorming` |
+| Thiết kế | `ux-ui` (sonnet) | `brainstorming` |
+| Code Android | `dev-android` (sonnet) | `test-driven-development`, `verification-before-completion` |
+| Kiểm thử | `qa` (haiku) | `verification-before-completion`, `systematic-debugging` |
+
+- Agent chính dùng `writing-plans`, `executing-plans` hoặc `subagent-driven-development`, `dispatching-parallel-agents`, `receiving-code-review`. `dev-android` thêm `using-git-worktrees`, `systematic-debugging` (khi sửa bug), `finishing-a-development-branch` khi cần.
+- Mọi agent dùng Caveman: output ngắn, đủ dữ kiện kỹ thuật, bằng chứng, bước tiếp theo.
+- Đổi bridge ảnh hưởng web thì báo agent chính để giao `dev-web`. Cổng duyệt spec, plan và merge như mục Quy trình làm tính năng; người dùng tự merge PR.
+
 ## Nhánh và worktree
 
 - **Không commit hay push thẳng `main` khi thay đổi có mã (Kotlin, XML, Gradle, CI).** Các thay đổi đó đi qua nhánh riêng và PR.
@@ -79,5 +94,4 @@ Mỗi nhánh push lên GitHub mở một PR mới vào `main`. Nhánh đã có P
 ## Ghi chú cho agent
 
 - Chưa commit hay push nếu người dùng chưa yêu cầu rõ.
-- Viết ngắn, giữ đủ dữ kiện kỹ thuật, bằng chứng và bước tiếp theo.
 - Báo đúng kết quả: lệnh nào fail thì nói rõ kèm output, bước nào bỏ qua thì nói rõ.
