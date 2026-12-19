@@ -26,7 +26,7 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi (trừ loại N
 4. **Code:** làm trên nhánh riêng, theo plan đã duyệt. Thay đổi ngoài plan phải hỏi lại.
 5. **Kiểm thử:** chạy các lệnh ở mục Kiểm thử dưới đây, ghi kết quả.
 6. **PR:** push nhánh, mở PR vào `main` theo mẫu ở mục PR. Báo số PR cho người dùng.
-7. **Merge:** người dùng tự merge, khi CI của commit cuối đạt. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
+7. **Merge:** người dùng tự merge. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
 
 Định tuyến theo loại yêu cầu (requirement, chỉ UI, bug, nhỏ) nằm ở mục "Quy trình làm việc (nhiều agent)" của AGENTS.md repo web. Tầng Nhẹ/Vừa/Nặng và quy tắc dừng vòng sửa lỗi ở `~/.claude/CLAUDE.md`, mục "Luồng phát triển". Thay đổi bridge, dữ liệu hoặc quyền hệ thống là tầng Nặng: plan có rollback, `reviewer` duyệt trước PR; `qa` lập test matrix song song với dev. Tóm tắt: spec và plan do `product-designer` viết; bug do `product-designer` tái hiện rồi dev sửa; bug hoặc tính năng nhỏ do agent chính hoặc `dev-android` tự làm kèm kiểm thử, không spec, plan hay QA riêng; thay đổi không đổi hành vi (chính tả, tài liệu, CI) bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
 
@@ -54,7 +54,7 @@ Chạy trong worktree, cần JDK 17 và Android SDK 35:
 ./gradlew assembleDebug       # APK debug
 ```
 
-Nếu máy không đủ JDK/SDK, ghi rõ trong PR là chưa chạy local và dựa vào CI. Không báo "đã kiểm thử" cho lệnh chưa chạy.
+CI: theo `~/.claude/CLAUDE.md`, mục Hoàn tất. Máy không đủ JDK/SDK thì ghi rõ trong PR là chưa build, chưa test và báo người dùng; PR đó chưa được coi là đã kiểm thử. Không báo "đã kiểm thử" cho lệnh chưa chạy.
 
 ## Pull request
 
