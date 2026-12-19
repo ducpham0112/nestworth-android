@@ -18,7 +18,7 @@
 
 ## Quy trình làm tính năng
 
-Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ tự:
+Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi (trừ loại Nhỏ, xem dưới) đi theo thứ tự:
 
 1. **Spec:** mô tả mục tiêu, phạm vi, ngoài phạm vi, hành vi người dùng, quyền hệ thống cần dùng và rủi ro. Trình người dùng review.
 2. **Duyệt spec:** chỉ sang bước sau khi người dùng đồng ý. Nếu họ sửa, cập nhật spec và hỏi lại.
@@ -28,7 +28,7 @@ Mỗi tính năng hoặc thay đổi có ảnh hưởng hành vi đi theo thứ 
 6. **PR:** push nhánh, mở PR vào `main` theo mẫu ở mục PR. Báo số PR cho người dùng.
 7. **Merge:** người dùng tự merge, khi CI của commit cuối đạt. Dùng merge commit. Sau khi merge, xóa nhánh đã merge.
 
-Định tuyến theo loại yêu cầu (requirement, chỉ UI, bug, nhỏ) nằm ở mục "Quy trình làm việc (nhiều agent)" của AGENTS.md repo web. Tầng Nhẹ/Vừa/Nặng và quy tắc dừng vòng sửa lỗi ở `~/.claude/CLAUDE.md`, mục "Luồng phát triển". Thay đổi bridge, dữ liệu hoặc quyền hệ thống là tầng Nặng: plan có rollback, `reviewer` duyệt trước PR; `qa` lập test matrix song song với dev. Tóm tắt: spec và plan do `product-designer` viết; bug do `product-designer` tái hiện rồi dev sửa; bug hoặc tính năng nhỏ không cần spec (plan ngắn, người dùng duyệt); thay đổi không đổi hành vi (chính tả, tài liệu, CI) bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
+Định tuyến theo loại yêu cầu (requirement, chỉ UI, bug, nhỏ) nằm ở mục "Quy trình làm việc (nhiều agent)" của AGENTS.md repo web. Tầng Nhẹ/Vừa/Nặng và quy tắc dừng vòng sửa lỗi ở `~/.claude/CLAUDE.md`, mục "Luồng phát triển". Thay đổi bridge, dữ liệu hoặc quyền hệ thống là tầng Nặng: plan có rollback, `reviewer` duyệt trước PR; `qa` lập test matrix song song với dev. Tóm tắt: spec và plan do `product-designer` viết; bug do `product-designer` tái hiện rồi dev sửa; bug hoặc tính năng nhỏ do agent chính hoặc `dev-android` tự làm kèm kiểm thử, không spec, plan hay QA riêng; thay đổi không đổi hành vi (chính tả, tài liệu, CI) bỏ bước 1–3. Có mã hoặc CI thì vẫn qua nhánh và PR; chỉ `.md` thì commit thẳng `main`.
 
 ## Agent và skill
 
