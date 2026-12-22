@@ -8,6 +8,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.util.Log
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,7 +54,8 @@ class MainActivity : AppCompatActivity() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         webView = WebView(this)
         refreshLayout = SwipeRefreshLayout(this).apply {
-            addView(webView)
+            // The default WRAP_CONTENT makes WebView lay pages out with a zero-height viewport (vh/dvh = 0).
+            addView(webView, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             // Only pull to refresh at the top of the page, so scrolling up inside the page never reloads it.
             setOnChildScrollUpCallback { _, _ -> webView.scrollY > 0 }
             setOnRefreshListener { webView.reload() }
