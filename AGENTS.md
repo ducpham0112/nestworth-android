@@ -36,7 +36,7 @@ Quy trình nhiều agent, thứ tự agent và skill theo từng bước nằm �
 ## Nhánh và worktree
 
 - Quy tắc chung: `~/.claude/CLAUDE.md`. Dưới đây chỉ là phần riêng repo này.
-- Checkout chính: `/Users/admin/code/nestworth-android`. Worktree: `git worktree add /private/tmp/nw-<chủ-đề> -b feat/<chủ-đề> origin/main` (hoặc `claude/<chủ-đề>`).
+- Checkout chính: `/Users/admin/code/nestworth-android`. Tạo và dọn worktree theo rule chung.
 - **Không commit hay push thẳng `main`** khi có mã (Kotlin, XML, Gradle, CI); chỉ `.md` thì được. Không force-push `main`.
 - Trước khi xin duyệt, merge `origin/main` vào nhánh nếu `main` đã đi tiếp.
 
