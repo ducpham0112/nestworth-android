@@ -2,8 +2,9 @@
 
 Đọc toàn bộ khi bắt đầu và sau mỗi lần compact context. Quy trình ở [AGENTS.md](AGENTS.md).
 
-## Điểm tiếp tục · 2026-12-19
+## Điểm tiếp tục · 2026-12-22
 
+- **D012 · Báo lỗi khi cập nhật bị chặn:** mã ở nhánh `claude/bao-loi-cap-nhat`, chưa build và test (máy có JDK 17, thiếu Android SDK 35). Còn: build, test, QA, mở PR, thử trên máy Samsung bật Auto Blocker.
 - **D011 · Pull to refresh:** PR #5 đã merge. Còn: người dùng thử APK trên điện thoại (chưa build và test local vì máy không có JDK).
 - **D003 · Nhắc quyền thiếu:** PR #4 đã merge. Còn: thử APK trên điện thoại (hộp thoại hướng dẫn và nhắc 2 ngày/lần), người dùng xác nhận.
 
@@ -24,6 +25,7 @@ Mã giữ theo thứ tự thời gian. Thay đổi quyết định cũ thì ghi 
 | D009 | 2026-12-18 · Rule workflow chung | Rule workflow dùng chung chuyển sang `~/.claude/CLAUDE.md` (D400 của repo web). AGENTS.md chỉ giữ phần riêng Android và trỏ tới. Hai chỗ đổi theo rule chung: người dùng tự merge PR (trước đây cho merge khi người dùng yêu cầu), và bỏ dòng "chưa commit hay push nếu chưa được yêu cầu" vì rule chung là push sau khi xong. Chỉ đổi tài liệu, commit thẳng `main`. |
 | D010 | 2026-12-18 · Sửa tài liệu lỗi thời sau kiểm tra | README và BACKEND_CONTRACT ghi backend chỉ ghi log và chưa tạo giao dịch, trái với web (tự ghi, parser Techcombank; D362–D367 của repo web). Đã sửa theo apps/api/NOTIFICATIONS.md của web. Điểm tiếp tục D003 thu hẹp sau khi PR #4 merge: chỉ còn thử APK trên điện thoại. Chỉ đổi tài liệu, commit thẳng `main`. |
 | D011 | 2026-12-18 · Pull to refresh | Người dùng báo app “mất” pull to refresh, đã duyệt spec và plan, yêu cầu làm luôn. Kiểm tra: wrapper `WebView` chưa từng có, repo web cũng không có; thao tác này trước đó là của Chrome/PWA. Quyết định: bọc `WebView` trong `SwipeRefreshLayout` (`swiperefreshlayout:1.1.0`), chỉ kích hoạt khi `webView.scrollY == 0`, `reload()` trang hiện tại, tắt vòng xoay ở `onPageFinished` và lỗi trang chính (màn hình “Không kết nối được” cũng kéo để thử lại). Không có quyền mới, không đổi bridge. Chưa chạy local (thiếu JDK), chờ CI; chưa thử trên máy thật. Cùng lúc dọn nhánh cũ đã merge (`feat/logo-launcher`, `feat/permission-reminder`, `claude/raw-notification-logging`). |
+| D012 | 2026-12-22 · Bug, không cần duyệt | Người dùng báo bản cập nhật bị Auto Blocker chặn mà app không hiện gì. Nguyên nhân trong mã: `UpdateInstallReceiver` chỉ ghi log khi cài thất bại; quay lại từ cài đặt mà vẫn thiếu quyền cài thì app không làm gì. Quyết định: lưu lần cài vào `UpdateAttemptStore`, hiện hộp thoại lý do và nút Thử lại khi thất bại, thiếu quyền, hoặc hệ thống không trả kết quả sau 20 giây; máy Samsung thêm hướng dẫn tạm tắt Auto Blocker và nút mở cài đặt. App không tự vượt Auto Blocker; Android không báo đích danh Auto Blocker nên chỉ ghi "có thể". Không có quyền mới, không đổi bridge. Chưa xác minh mã lỗi thật trên máy Samsung. |
 
 ## Mẫu ghi tiếp
 

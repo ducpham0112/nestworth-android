@@ -76,7 +76,7 @@ class AppUpdater(context: Context) {
         return try {
             val apk = withContext(Dispatchers.IO) { download(m, onProgress) }
             withContext(Dispatchers.IO) { verifySignature(apk) }
-            withContext(Dispatchers.IO) { install(apk) }
+            withContext(Dispatchers.IO) { install(apk, m.versionCode) }
             InstallResult.Started
         } catch (e: Exception) {
             InstallResult.Error(e.message ?: e.javaClass.simpleName)
@@ -142,7 +142,7 @@ class AppUpdater(context: Context) {
         return sigs.orEmpty().map { it.toCharsString() }.toSet()
     }
 
-    private fun install(apk: File) {
+    private fun install(apk: File, versionCode: Int) {
         val installer = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(ctx.packageName)
@@ -162,7 +162,14 @@ class AppUpdater(context: Context) {
             val intent = Intent(ctx, UpdateInstallReceiver::class.java).setPackage(ctx.packageName)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or
                 (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
-            session.commit(PendingIntent.getBroadcast(ctx, sessionId, intent, flags).intentSender)
+            val attempts = UpdateAttemptStore(ctx)
+            attempts.start(sessionId, versionCode)
+            try {
+                session.commit(PendingIntent.getBroadcast(ctx, sessionId, intent, flags).intentSender)
+            } catch (e: Exception) {
+                attempts.clear() // reported to the caller as InstallResult.Error instead
+                throw e
+            }
         }
     }
 

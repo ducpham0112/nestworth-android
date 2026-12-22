@@ -5,7 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.util.Log
 import android.view.ViewGroup
@@ -17,7 +19,9 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -29,8 +33,12 @@ import dev.ducpham.nestworth.permission.PermissionPrompter
 import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.service.BankNotificationListener
 import dev.ducpham.nestworth.update.AppUpdater
+import dev.ducpham.nestworth.update.UpdateAttemptStore
 import dev.ducpham.nestworth.update.UpdateManifest
+import dev.ducpham.nestworth.update.UpdateProblem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -39,8 +47,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var refreshLayout: SwipeRefreshLayout
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val updater by lazy { AppUpdater(this) }
+    private val updateAttempts by lazy { UpdateAttemptStore(this) }
     private var pendingUpdate: UpdateManifest? = null
     private var updateInProgress = false
+    /** Problem (status, detail) to show again when the user returns from the security settings. */
+    private var reopenProblem: Pair<Int, String?>? = null
     private val permissionPrompter = PermissionPrompter(this)
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -128,6 +139,12 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(AppConfig.APP_URL)
         }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                UpdateAttemptStore.changes.collectLatest { reportUpdateOutcome() }
+            }
+        }
     }
 
     /**
@@ -176,11 +193,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        reopenProblem?.let { (status, detail) ->
+            reopenProblem = null
+            showUpdateProblem(status, detail)
+        }
         if (updater.isEnabled && !updateInProgress) {
             val pending = pendingUpdate
-            if (pending != null && packageManager.canRequestPackageInstalls()) {
+            if (pending != null) {
                 // Back from "Install unknown apps" settings.
-                lifecycleScope.launch { install(pending) }
+                pendingUpdate = null
+                if (packageManager.canRequestPackageInstalls()) lifecycleScope.launch { install(pending) }
+                else showUpdateProblem(UpdateProblem.NO_PERMISSION, null)
             } else if (updater.isCheckDue()) {
                 lifecycleScope.launch { runUpdateFlow(force = false) }
             }
@@ -230,6 +253,38 @@ class MainActivity : AppCompatActivity() {
             }
             .show()
         return true
+    }
+
+    /** Tells the user when the system did not install the update; the installer itself may show nothing. */
+    private suspend fun reportUpdateOutcome() {
+        val attempt = updateAttempts.attempt ?: return
+        if (BuildConfig.VERSION_CODE >= attempt.versionCode) return updateAttempts.clear()
+        // A result arriving during the wait restarts this function (collectLatest).
+        if (attempt.failure == null) delay(UpdateProblem.waitMs(attempt.startedAt, System.currentTimeMillis()))
+        updateAttempts.clear()
+        showUpdateProblem(attempt.failure ?: UpdateProblem.NO_RESPONSE, attempt.detail)
+    }
+
+    private fun showUpdateProblem(status: Int, detail: String?) {
+        AlertDialog.Builder(this)
+            .setTitle("Chưa cập nhật được")
+            .setMessage(UpdateProblem.message(status, detail, Build.MANUFACTURER))
+            .setPositiveButton("Thử lại") { _, _ -> lifecycleScope.launch { runUpdateFlow(force = true) } }
+            .setNegativeButton("Đóng", null)
+            .apply {
+                if (UpdateProblem.mayBeAutoBlocker(status, Build.MANUFACTURER)) {
+                    setNeutralButton("Mở cài đặt") { _, _ -> openSecuritySettings(status, detail) }
+                }
+            }
+            .show()
+    }
+
+    /** Auto Blocker has no public intent; the security screen is the closest one. */
+    private fun openSecuritySettings(status: Int, detail: String?) {
+        reopenProblem = status to detail
+        try { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) } catch (e: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
     }
 
     private suspend fun install(m: UpdateManifest) {

@@ -66,6 +66,9 @@ the signing certificate, then installs it with PackageInstaller.
 - First update: Android asks once to allow *Install unknown apps* for NestWorth, then shows its install prompt.
 - Android 12+: once NestWorth itself has installed an update, later updates install without a prompt.
 - After installing, Android closes the app; open it again.
+- If the update is not installed (blocked, cancelled, or no answer from the system), the app says why and offers a retry.
+- **Samsung Auto Blocker** blocks updates of apps installed outside Galaxy Store/Google Play. Turn it off in *Settings →
+  Security and privacy → Auto Blocker*, update, then turn it back on.
 - The web app can also call `getUpdateStatus`, `checkForUpdate`, `installUpdate` (see docs/WEB_BRIDGE.md).
 - Backend endpoints (repo `so-chi-tieu`): see docs/BACKEND_CONTRACT.md → *App self-update endpoints*. They
   require the user to be logged in to the web app.
