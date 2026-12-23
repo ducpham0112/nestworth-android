@@ -8,6 +8,8 @@ data class ExtractedMessage(
     val discriminator: Long,
     /** True when taken from a MessagingStyle message (its own timestamp identifies it, not the notification key). */
     val fromMessagingStyle: Boolean = false,
+    /** MessagingStyle leaves the sender empty for messages written by the phone's own user. */
+    val senderMissing: Boolean = false,
 )
 
 data class MessagingItem(val sender: String?, val text: String, val time: Long)
@@ -33,6 +35,7 @@ object NotificationContent {
                     content = it.text.trim(),
                     discriminator = it.time,
                     fromMessagingStyle = true,
+                    senderMissing = it.sender.isNullOrBlank(),
                 )
             }
         }

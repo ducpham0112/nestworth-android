@@ -8,6 +8,11 @@ object ForwardSelector {
         messages: List<ExtractedMessage>,
     ): List<Pair<BankMatch, ExtractedMessage>> = messages.mapNotNull { msg ->
         if (!NotificationFilter.shouldForward(msg.title, msg.content)) return@mapNotNull null
+        if (bank.kind == SourceKind.ZALO) {
+            // The user's own replies carry no sender; line breaks must not hide an OTP phrase.
+            if (msg.senderMissing) return@mapNotNull null
+            if (NotificationFilter.isOtp(msg.title, msg.content.replace(Regex("\\s+"), " "))) return@mapNotNull null
+        }
         val own = if (msg.fromMessagingStyle) BankSources.match(packageName, msg.title) else bank
         // In Zalo every message must itself come from the bank; SMS falls back to the conversation's bank.
         val source = own ?: bank.takeIf { it.kind != SourceKind.ZALO } ?: return@mapNotNull null

@@ -40,4 +40,16 @@ class ForwardSelectorTest {
     @Test fun `zalo raw is dropped when a hidden field contains an otp`() {
         assertNull(ForwardSelector.safeRaw(zalo, """{"tickerText":"Techcombank\nOTP 123456"}""", 1, 1))
     }
+
+    @Test fun `own replies in the zalo chat stay on the phone and drop the raw snapshot`() {
+        val items = listOf(MessagingItem(null, "tài khoản của tôi", 1), MessagingItem("Techcombank", text, 2))
+        val msgs = NotificationContent.build("Techcombank", "", "", emptyList(), items, 9)
+        val selected = ForwardSelector.select(pkg, zalo, msgs)
+        assertEquals(listOf(text), selected.map { it.second.content })
+        assertNull(ForwardSelector.safeRaw(zalo, "{}", msgs.size, selected.size))
+    }
+
+    @Test fun `zalo otp split across lines stays on the phone`() {
+        assertTrue(ForwardSelector.select(pkg, zalo, listOf(chat("Techcombank", "Mã xác\nthực 123456"))).isEmpty())
+    }
 }

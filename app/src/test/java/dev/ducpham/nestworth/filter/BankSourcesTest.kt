@@ -20,7 +20,7 @@ class BankSourcesTest {
 
     @Test fun `zalo matches only the exact bank name`() {
         assertEquals(BankMatch("TCB", SourceKind.ZALO), BankSources.match("com.zing.zalo", " Techcombank "))
-        listOf("Mẹ", "Zalo", "Group: Techcombank", "Techcombank Hỗ trợ", "Vietcombank", "").forEach {
+        listOf("Mẹ", "Zalo", "Group: Techcombank", "Techcombank Hỗ trợ", "Téchcombank", "Vietcombank", "").forEach {
             assertNull(it, BankSources.match("com.zing.zalo", it))
         }
     }

@@ -30,7 +30,7 @@ object BankSources {
      * Zalo conversation title -> bank code. Exact match only: Zalo also carries private chats and groups. A display
      * name can be faked, so the server must not treat a Zalo message as proof of a transaction.
      */
-    private val ZALO_SENDERS: Map<String, String> = mapOf("techcombank" to "TCB")
+    private val ZALO_SENDERS: Map<String, String> = mapOf("Techcombank" to "TCB")
 
     /** SMS sender name (notification title) -> bank code. Matched on the normalized, space-free title. */
     private val SMS_SENDERS: List<Pair<Regex, String>> = listOf(
@@ -49,7 +49,8 @@ object BankSources {
             }
         }
         if (packageName == ZALO_PACKAGE) {
-            ZALO_SENDERS[NotificationFilter.normalize(title).trim()]?.let { return BankMatch(it, SourceKind.ZALO) }
+            ZALO_SENDERS.entries.firstOrNull { it.key.equals(title.trim(), ignoreCase = true) }
+                ?.let { return BankMatch(it.value, SourceKind.ZALO) }
         }
         return null
     }
