@@ -4,6 +4,7 @@
 
 ## Điểm tiếp tục · 2026-12-19
 
+- **D013 · Zalo Techcombank:** chờ người dùng merge và cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
 - **D011 · Pull to refresh:** PR #5 đã merge. Còn: người dùng thử APK trên điện thoại (chưa build và test local vì máy không có JDK).
 - **D003 · Nhắc quyền thiếu:** PR #4 đã merge. Còn: thử APK trên điện thoại (hộp thoại hướng dẫn và nhắc 2 ngày/lần), người dùng xác nhận.
 
@@ -24,6 +25,7 @@ Mã giữ theo thứ tự thời gian. Thay đổi quyết định cũ thì ghi 
 | D009 | 2026-12-18 · Rule workflow chung | Rule workflow dùng chung chuyển sang `~/.claude/CLAUDE.md` (D400 của repo web). AGENTS.md chỉ giữ phần riêng Android và trỏ tới. Hai chỗ đổi theo rule chung: người dùng tự merge PR (trước đây cho merge khi người dùng yêu cầu), và bỏ dòng "chưa commit hay push nếu chưa được yêu cầu" vì rule chung là push sau khi xong. Chỉ đổi tài liệu, commit thẳng `main`. |
 | D010 | 2026-12-18 · Sửa tài liệu lỗi thời sau kiểm tra | README và BACKEND_CONTRACT ghi backend chỉ ghi log và chưa tạo giao dịch, trái với web (tự ghi, parser Techcombank; D362–D367 của repo web). Đã sửa theo apps/api/NOTIFICATIONS.md của web. Điểm tiếp tục D003 thu hẹp sau khi PR #4 merge: chỉ còn thử APK trên điện thoại. Chỉ đổi tài liệu, commit thẳng `main`. |
 | D011 | 2026-12-18 · Pull to refresh | Người dùng báo app “mất” pull to refresh, đã duyệt spec và plan, yêu cầu làm luôn. Kiểm tra: wrapper `WebView` chưa từng có, repo web cũng không có; thao tác này trước đó là của Chrome/PWA. Quyết định: bọc `WebView` trong `SwipeRefreshLayout` (`swiperefreshlayout:1.1.0`), chỉ kích hoạt khi `webView.scrollY == 0`, `reload()` trang hiện tại, tắt vòng xoay ở `onPageFinished` và lỗi trang chính (màn hình “Không kết nối được” cũng kéo để thử lại). Không có quyền mới, không đổi bridge. Chưa chạy local (thiếu JDK), chờ CI; chưa thử trên máy thật. Cùng lúc dọn nhánh cũ đã merge (`feat/logo-launcher`, `feat/permission-reminder`, `claude/raw-notification-logging`). |
+| D013 | 2026-12-23 · Thu mẫu thông báo Techcombank qua Zalo | Người dùng duyệt: Android gửi trước, viết parser web sau khi có mẫu thô. Nhận `com.zing.zalo` khi tên hội thoại đúng "Techcombank", từng tin cũng phải đúng người gửi; gửi `bank=TCB`, `channel=ZALO`. Bỏ `raw` nếu có tin bị giữ lại hoặc trường nào giống OTP. Không đổi quyền, schema hay bridge. Chưa tự ghi giao dịch: tên Zalo có thể giả mạo và khoản có thể trùng với app Techcombank; khoản tiền vào không có mã giao dịch nên parser phải ghép theo 4 số cuối, chiều, số tiền, thời gian. |
 
 ## Mẫu ghi tiếp
 

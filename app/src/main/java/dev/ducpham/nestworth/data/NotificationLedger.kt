@@ -19,7 +19,7 @@ data class NotificationLedgerEntity(
     val eventUid: String,
     val packageName: String,
     val notificationKey: String,
-    val sourceKind: String,          // APP | SMS
+    val sourceKind: String,          // APP | SMS | ZALO
     val bankCode: String,
     val title: String,
     val text: String,

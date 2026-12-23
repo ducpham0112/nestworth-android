@@ -1,14 +1,14 @@
 # NestWorth Android Wrapper
 
 Android app that wraps the NestWorth web app (`https://nestworth.ducpham.dev`) in a WebView and forwards bank
-transaction notifications (VCB, TCB, VIB, UOB — bank apps and bank SMS) to the NestWorth backend.
+transaction notifications (VCB, TCB, VIB, UOB — bank apps, bank SMS, and Techcombank on Zalo) to the NestWorth backend.
 
 ## How it works
 
 ```
 Bank app / SMS notification
   → BankNotificationListener   (skips group summaries; reads text, big text, inbox lines, MessagingStyle)
-  → BankSources.match          (bank app package, or SMS app + bank sender name)
+  → BankSources.match          (bank app package, SMS app + bank sender name, or Zalo + exact name)
   → NotificationFilter         (drops OTP / authentication messages only; everything else is sent raw)
   → Room ledger                (unique eventUid → no duplicates from updates or re-posts)
   → NotificationSnapshot       (every readable field + all extras, as JSON)

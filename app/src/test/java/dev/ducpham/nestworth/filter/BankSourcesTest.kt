@@ -17,4 +17,11 @@ class BankSourcesTest {
         assertNull(BankSources.match("com.google.android.apps.messaging", "Mẹ"))
         assertNull(BankSources.match("com.facebook.orca", "Vietcombank"))
     }
+
+    @Test fun `zalo matches only the exact bank name`() {
+        assertEquals(BankMatch("TCB", SourceKind.ZALO), BankSources.match("com.zing.zalo", " Techcombank "))
+        listOf("Mẹ", "Zalo", "Group: Techcombank", "Techcombank Hỗ trợ", "Téchcombank", "Vietcombank", "").forEach {
+            assertNull(it, BankSources.match("com.zing.zalo", it))
+        }
+    }
 }
