@@ -11,9 +11,9 @@ import androidx.core.os.BundleCompat
 import dev.ducpham.nestworth.data.LedgerRepository
 import dev.ducpham.nestworth.data.SeenPackages
 import dev.ducpham.nestworth.filter.BankSources
+import dev.ducpham.nestworth.filter.ForwardSelector
 import dev.ducpham.nestworth.filter.MessagingItem
 import dev.ducpham.nestworth.filter.NotificationContent
-import dev.ducpham.nestworth.filter.NotificationFilter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,12 +69,11 @@ class BankNotificationListener : NotificationListenerService() {
             val raw = try { NotificationSnapshot.capture(sbn).toString() } catch (e: Exception) {
                 Log.w(TAG, "Snapshot failed", e); null
             }
-            for (msg in messages) {
-                if (!NotificationFilter.shouldForward(msg.title, msg.content)) continue
-                // For SMS apps, each message must itself come from a bank sender.
-                val msgBank = if (msg.fromMessagingStyle) BankSources.match(pkg, msg.title) ?: bank else bank
+            val selected = ForwardSelector.select(pkg, bank, messages)
+            val safeRaw = ForwardSelector.safeRaw(bank, raw, messages.size, selected.size)
+            for ((msgBank, msg) in selected) {
                 val postedAt = if (msg.fromMessagingStyle && msg.discriminator > 0) msg.discriminator else sbn.postTime
-                repo.record(pkg, sbn.key, msgBank, msg, postedAt, raw)
+                repo.record(pkg, sbn.key, msgBank, msg, postedAt, safeRaw)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to handle notification from ${sbn.packageName}", e)

@@ -50,7 +50,7 @@ Chạy trong worktree, cần JDK 17 và Android SDK 35:
 ./gradlew assembleDebug       # APK debug
 ```
 
-CI: theo `~/.claude/CLAUDE.md`, mục Hoàn tất. Máy không đủ JDK/SDK thì ghi rõ trong PR là chưa build, chưa test và báo người dùng; PR đó chưa được coi là đã kiểm thử. Không báo "đã kiểm thử" cho lệnh chưa chạy.
+CI: GitHub Actions của repo này chạy được (người dùng xác nhận 2026-12-23), thay cho mục CI trong `~/.claude/CLAUDE.md`. Đọc kết quả CI của PR và báo kèm kết quả tại máy. Máy không đủ JDK/SDK thì ghi rõ trong PR là chưa build, chưa test và báo người dùng; PR đó chưa được coi là đã kiểm thử. Không báo "đã kiểm thử" cho lệnh chưa chạy.
 
 ## Pull request
 
