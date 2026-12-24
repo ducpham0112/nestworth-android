@@ -14,7 +14,8 @@ object NotificationFilter {
         Regex("""\bma xac nhan\b"""),
         Regex("""\bmat khau (mot lan|giao dich)\b"""),
         Regex("""\bsmart ?otp\b"""),
-        Regex("""\bverification code\b"""),
+        Regex("""\b(verification|authentication|security|activation) (code|number)\b"""),
+        Regex("""\bma (bao mat|kich hoat)\b"""),
         Regex("""\bone[- ]time (password|code|pin)\b"""),
         Regex("""\bkhong (cung cap|chia se) ma\b"""),
     )
