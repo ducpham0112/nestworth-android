@@ -50,6 +50,8 @@ class MainActivity : AppCompatActivity() {
     private val updateAttempts by lazy { UpdateAttemptStore(this) }
     private var pendingUpdate: UpdateManifest? = null
     private var updateInProgress = false
+    /** The update offer or problem on screen; only one at a time. */
+    private var updateDialog: AlertDialog? = null
     /** Problem (status, detail) to show again when the user returns from the security settings. */
     private var reopenProblem: Pair<Int, String?>? = null
     private val permissionPrompter = PermissionPrompter(this)
@@ -238,12 +240,14 @@ class MainActivity : AppCompatActivity() {
             return false
         } ?: run { if (force) toast("Bạn đang dùng bản mới nhất"); return false }
         if (!force && !m.mandatory && m.versionCode == updater.skippedVersionCode) return true
+        if (!force && updateDialog?.isShowing == true) return true
 
         val msg = buildString {
             append("Phiên bản ${m.versionName} đã sẵn sàng (bạn đang dùng ${BuildConfig.VERSION_NAME}).")
             if (m.notes.isNotBlank()) append("\n\n").append(m.notes.take(800))
         }
-        AlertDialog.Builder(this)
+        updateDialog?.dismiss()
+        updateDialog = AlertDialog.Builder(this)
             .setTitle("Có bản cập nhật")
             .setMessage(msg)
             .setCancelable(!m.mandatory)
@@ -259,14 +263,24 @@ class MainActivity : AppCompatActivity() {
     private suspend fun reportUpdateOutcome() {
         val attempt = updateAttempts.attempt ?: return
         if (BuildConfig.VERSION_CODE >= attempt.versionCode) return updateAttempts.clear()
+        if (!attempt.needsReport) return
+        if (attempt.failure != null) {
+            updateAttempts.clear()
+            showUpdateProblem(attempt.failure, attempt.detail)
+            return
+        }
+        // Counted from the last resume, so time spent in the system's confirmation is not included.
         // A result arriving during the wait restarts this function (collectLatest).
-        if (attempt.failure == null) delay(UpdateProblem.waitMs(attempt.startedAt, System.currentTimeMillis()))
-        updateAttempts.clear()
-        showUpdateProblem(attempt.failure ?: UpdateProblem.NO_RESPONSE, attempt.detail)
+        delay(UpdateProblem.RESPONSE_TIMEOUT_MS)
+        if (updateAttempts.attempt != attempt) return // finished or replaced meanwhile
+        // The attempt is kept: the system may still be installing, and a later failure must be reported too.
+        updateAttempts.markNoResponseReported()
+        showUpdateProblem(UpdateProblem.NO_RESPONSE, null)
     }
 
     private fun showUpdateProblem(status: Int, detail: String?) {
-        AlertDialog.Builder(this)
+        updateDialog?.dismiss()
+        updateDialog = AlertDialog.Builder(this)
             .setTitle("Chưa cập nhật được")
             .setMessage(UpdateProblem.message(status, detail, Build.MANUFACTURER))
             .setPositiveButton("Thử lại") { _, _ -> lifecycleScope.launch { runUpdateFlow(force = true) } }
@@ -290,6 +304,7 @@ class MainActivity : AppCompatActivity() {
     private suspend fun install(m: UpdateManifest) {
         updateInProgress = true
         pendingUpdate = null
+        updateAttempts.clear() // a new try replaces the previous one
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; isIndeterminate = m.size <= 0; setPadding(48, 32, 48, 0)
         }

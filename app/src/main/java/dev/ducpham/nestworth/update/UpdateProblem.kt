@@ -4,17 +4,13 @@ import android.content.pm.PackageInstaller
 
 /** Explains why an update was not installed. Statuses are PackageInstaller's, plus the two below. */
 object UpdateProblem {
-    /** The system never reported a result for the install session. */
+    /** The system has not reported a result for the install session yet. */
     const val NO_RESPONSE = -100
     /** The user came back from "Install unknown apps" without the permission (Auto Blocker disables that switch). */
     const val NO_PERMISSION = -101
 
-    private const val RESPONSE_TIMEOUT_MS = 20_000L
-    private const val MIN_WAIT_MS = 5_000L
-
-    /** How long to keep waiting for the system before reporting [NO_RESPONSE]. */
-    fun waitMs(startedAt: Long, now: Long): Long =
-        (startedAt + RESPONSE_TIMEOUT_MS - now).coerceIn(MIN_WAIT_MS, RESPONSE_TIMEOUT_MS)
+    /** How long the app stays in the foreground without a result before reporting [NO_RESPONSE]. */
+    const val RESPONSE_TIMEOUT_MS = 20_000L
 
     /** Android does not say that Auto Blocker was the cause, so this is only a hint. */
     fun mayBeAutoBlocker(status: Int, manufacturer: String): Boolean =
@@ -35,7 +31,7 @@ object UpdateProblem {
                 PackageInstaller.STATUS_FAILURE_CONFLICT -> "Bản cập nhật xung đột với bản đang cài."
                 PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "Bản cập nhật không tương thích với điện thoại này."
                 PackageInstaller.STATUS_FAILURE_INVALID -> "Tệp cập nhật không hợp lệ."
-                NO_RESPONSE -> "Điện thoại không phản hồi yêu cầu cài đặt."
+                NO_RESPONSE -> "Điện thoại chưa báo kết quả cài đặt. Nếu đang cài thì hãy đợi thêm."
                 NO_PERMISSION -> "NestWorth chưa được phép cài ứng dụng."
                 else -> "Điện thoại không cài được bản cập nhật."
             }

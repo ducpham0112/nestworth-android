@@ -13,19 +13,28 @@ import kotlinx.coroutines.flow.update
 class UpdateAttemptStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("nestworth_update_attempt", Context.MODE_PRIVATE)
 
-    data class Attempt(val versionCode: Int, val startedAt: Long, val failure: Int?, val detail: String?)
+    data class Attempt(
+        val sessionId: Int,
+        val versionCode: Int,
+        val failure: Int?,
+        val detail: String?,
+        val noResponseReported: Boolean,
+    ) {
+        /** False once "no response" was shown, until the system does report a failure. */
+        val needsReport: Boolean get() = failure != null || !noResponseReported
+    }
 
     val attempt: Attempt?
         get() = if (!prefs.contains(SESSION)) null else Attempt(
+            sessionId = prefs.getInt(SESSION, 0),
             versionCode = prefs.getInt(VERSION, 0),
-            startedAt = prefs.getLong(STARTED_AT, 0),
             failure = if (prefs.contains(FAILURE)) prefs.getInt(FAILURE, 0) else null,
             detail = prefs.getString(DETAIL, null),
+            noResponseReported = prefs.getBoolean(NO_RESPONSE_REPORTED, false),
         )
 
     fun start(sessionId: Int, versionCode: Int) {
-        prefs.edit().clear().putInt(SESSION, sessionId).putInt(VERSION, versionCode)
-            .putLong(STARTED_AT, System.currentTimeMillis()).commit()
+        prefs.edit().clear().putInt(SESSION, sessionId).putInt(VERSION, versionCode).commit()
         changed()
     }
 
@@ -34,6 +43,10 @@ class UpdateAttemptStore(context: Context) {
         if (!prefs.contains(SESSION) || prefs.getInt(SESSION, 0) != sessionId) return
         prefs.edit().putInt(FAILURE, status).putString(DETAIL, detail).commit()
         changed()
+    }
+
+    fun markNoResponseReported() {
+        prefs.edit().putBoolean(NO_RESPONSE_REPORTED, true).commit()
     }
 
     fun clear() {
@@ -45,7 +58,7 @@ class UpdateAttemptStore(context: Context) {
     companion object {
         private const val SESSION = "session"
         private const val VERSION = "version"
-        private const val STARTED_AT = "startedAt"
+        private const val NO_RESPONSE_REPORTED = "noResponseReported"
         private const val FAILURE = "failure"
         private const val DETAIL = "detail"
         private val _changes = MutableStateFlow(0)

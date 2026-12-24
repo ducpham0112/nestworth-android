@@ -1,14 +1,11 @@
 package dev.ducpham.nestworth.update
 
 import android.content.pm.PackageInstaller
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateProblemTest {
-    private val now = 1_800_000_000_000L
-
     @Test fun `possible Auto Blocker causes get the hint on Samsung`() {
         val statuses = listOf(
             PackageInstaller.STATUS_FAILURE, PackageInstaller.STATUS_FAILURE_BLOCKED,
@@ -34,10 +31,11 @@ class UpdateProblemTest {
         (-10..10).forEach { assertTrue(UpdateProblem.message(it, null, "Google").isNotBlank()) }
     }
 
-    @Test fun `waits for the system before reporting no response`() {
-        assertEquals(20_000L, UpdateProblem.waitMs(startedAt = now, now = now))
-        assertEquals(12_000L, UpdateProblem.waitMs(startedAt = now - 8_000, now = now))
-        assertEquals(5_000L, UpdateProblem.waitMs(startedAt = now - 86_400_000, now = now))
-        assertEquals("clock moved back", 20_000L, UpdateProblem.waitMs(startedAt = now + 86_400_000, now = now))
+    @Test fun `a failure after no response was shown is still reported`() {
+        val waiting = UpdateAttemptStore.Attempt(1, 40, failure = null, detail = null, noResponseReported = false)
+        assertTrue(waiting.needsReport)
+        val shown = waiting.copy(noResponseReported = true)
+        assertFalse(shown.needsReport)
+        assertTrue(shown.copy(failure = PackageInstaller.STATUS_FAILURE_BLOCKED).needsReport)
     }
 }
