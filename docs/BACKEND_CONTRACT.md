@@ -17,7 +17,7 @@ Body:
 {
   "source": "ANDROID_NOTIFICATION",
   "eventUid": "sha256 hex",
-  "bank": "VCB | TCB | VIB | UOB | SHINHAN",
+  "bank": "VCB | TCB | SHINHAN | … (values of BankSources.APP_PACKAGES, at most 10 characters)",
   "channel": "APP | SMS | ZALO",
   "packageName": "com.VCB",
   "title": "Biến động số dư",

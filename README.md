@@ -1,7 +1,7 @@
 # NestWorth Android Wrapper
 
 Android app that wraps the NestWorth web app (`https://nestworth.ducpham.dev`) in a WebView and forwards bank
-transaction notifications (VCB, TCB, VIB, UOB, Shinhan — bank apps, bank SMS, and Techcombank on Zalo) to the NestWorth backend.
+transaction notifications (23 bank apps in `BankSources.APP_PACKAGES`, SMS from VCB, TCB, VIB and UOB, and Techcombank on Zalo) to the NestWorth backend.
 
 ## How it works
 
@@ -89,7 +89,7 @@ the signing certificate, then installs it with PackageInstaller.
 
 ### Verify bank package names
 
-Package names in `BankSources.APP_PACKAGES` must match the installed apps (the UOB one is unconfirmed). After
+Package names in `BankSources.APP_PACKAGES` must match the installed apps. After
 the listener has run for a while, `getSeenPackages` lists every package that posted a notification (names only,
 no content). Or: `adb shell dumpsys notification --noredact | grep pkg=`.
 
