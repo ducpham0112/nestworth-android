@@ -9,6 +9,7 @@ import dev.ducpham.nestworth.data.AppDatabase
 import dev.ducpham.nestworth.data.SeenPackages
 import dev.ducpham.nestworth.data.SyncConfig
 import dev.ducpham.nestworth.permission.AppPermissions
+import dev.ducpham.nestworth.push.PushController
 import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.update.AppUpdater
 import org.json.JSONArray
@@ -23,6 +24,7 @@ import org.json.JSONObject
  */
 class NativeBridge(
     private val context: Context,
+    private val push: PushController,
     /** Shows the native update flow (confirm, progress, install). Returns false when no update is available. */
     private val startUpdate: suspend (force: Boolean) -> Boolean = { false },
 ) {
@@ -52,6 +54,9 @@ class NativeBridge(
                     .put("lastCheckAt", updater.lastCheckAt)
                 "checkForUpdate" -> if (updater.isEnabled) updater.checkForUpdate()?.toJson() else null
                 "installUpdate" -> startUpdate(true)
+                "getPushStatus" -> push.status()
+                "enablePush" -> push.enable(params.optString("userId"))
+                "disablePush" -> push.disable()
                 else -> return error(id, "Unknown method")
             }
             JSONObject().put("id", id).put("ok", true).put("result", result ?: JSONObject.NULL).toString()

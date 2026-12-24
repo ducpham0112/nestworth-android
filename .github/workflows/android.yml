@@ -35,6 +35,17 @@ jobs:
       # Validates the Gradle wrapper and caches Gradle downloads/build outputs.
       - uses: gradle/actions/setup-gradle@v4
 
+      # Must run before the first Gradle step. Pull requests from forks get no secret and build without Push.
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_BASE64: ${{ secrets.NESTWORTH_GOOGLE_SERVICES_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_BASE64" | base64 -d > app/google-services.json
+          else
+            echo "No Firebase secret; building without Push."
+          fi
+
       - name: Unit tests, lint, debug APK
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
 
