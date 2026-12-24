@@ -4,7 +4,7 @@
 
 ## Điểm tiếp tục · 2026-12-19
 
-- **D015 · Push trong app bằng FCM:** nhánh `feat/push-app-android` ở cả hai repo, spec ở repo web đã duyệt, đang viết plan, chưa có mã. Người dùng tạo project Firebase và tải `google-services.json` sau.
+- **D015 · Push trong app bằng FCM:** nhánh `feat/push-app-android` ở cả hai repo, spec ở repo web đã duyệt, plan ở repo web chờ duyệt, chưa có mã. Người dùng tạo project Firebase và tải `google-services.json` sau.
 - **D014 · Mọi ngân hàng:** PR #8 đã merge. Còn: người dùng cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
 - **D013 · Zalo Techcombank:** chờ người dùng merge và cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
 - **D011 · Pull to refresh:** PR #5 đã merge. Còn: người dùng thử APK trên điện thoại (chưa build và test local vì máy không có JDK).
