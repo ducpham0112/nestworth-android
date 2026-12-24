@@ -29,7 +29,7 @@ class PushService : FirebaseMessagingService() {
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         message.data["url"]?.let { open.putExtra(MainActivity.EXTRA_PUSH_URL, it) }
         val notification = NotificationCompat.Builder(this, AppPermissions.PUSH_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_warning)
+            .setSmallIcon(R.drawable.ic_stat_nestworth)
             .setContentTitle("NestWorth")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
