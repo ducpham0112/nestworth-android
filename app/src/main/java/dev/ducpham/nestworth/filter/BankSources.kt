@@ -13,6 +13,7 @@ object BankSources {
         "com.VCB" to "VCB",
         "vn.com.techcombank.bb.app" to "TCB",
         "com.vib.myvib2" to "VIB",
+        "com.shinhan.global.vn.bank" to "SHINHAN",
         "com.uob.mighty.vn" to "UOB", // TODO: confirm the UOB Vietnam (TMRW) package on device
     )
 
