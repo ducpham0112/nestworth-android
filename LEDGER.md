@@ -4,7 +4,7 @@
 
 ## Điểm tiếp tục · 2026-12-24
 
-- **D016 · Push trong app bằng FCM:** nhánh `feat/push-app-android` ở cả hai repo, spec và plan ở repo web đã duyệt, đang viết mã. Firebase, GitHub Secret `NESTWORTH_GOOGLE_SERVICES_BASE64` và khóa server đã cấu hình.
+- **D016 · Push trong app bằng FCM:** nhánh `feat/push-app-android` ở cả hai repo, spec và plan ở repo web đã duyệt, mã xong, CI đạt tại `ba98abc`. Còn: merge sau khi web/API đã triển khai; người dùng cập nhật app và kiểm tay theo plan; giới hạn API key Firebase theo package và SHA-1 (key đọc được từ APK công khai). Chưa thử bản build không có `google-services.json`.
 - **D014 · Mọi ngân hàng:** PR #8 đã merge. Còn: người dùng cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
 - **D013 · Zalo Techcombank:** chờ người dùng merge và cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
 - **D015 · Bỏ pull to refresh:** PR #10 đã merge, phát hành trong 1.4.44; web đã triển khai nút Tải lại trang 24/12. Còn: người dùng cập nhật app và thử trên điện thoại.
