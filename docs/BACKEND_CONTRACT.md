@@ -17,8 +17,8 @@ Body:
 {
   "source": "ANDROID_NOTIFICATION",
   "eventUid": "sha256 hex",
-  "bank": "VCB | TCB | VIB | UOB",
-  "channel": "APP | SMS",
+  "bank": "VCB | TCB | SHINHAN | … (values of BankSources.APP_PACKAGES, at most 10 characters)",
+  "channel": "APP | SMS | ZALO",
   "packageName": "com.VCB",
   "title": "Biến động số dư",
   "text": "notification text as extracted by the app (≤ 8000 chars)",
@@ -42,8 +42,12 @@ nested bundles such as MessagingStyle messages; images/icons only as a type name
 4000 chars, total ≤ 60 KB (largest extras replaced by `"<dropped: too large>"` and `"truncated": true`).
 
 `hasAmount` is only a hint. The device forwards **every** non-OTP notification from a bank source (bank app, or
-SMS app with a bank sender), including promotions and system notices. OTP / authentication messages never leave
+SMS app with a bank sender, or a Zalo conversation named exactly "Techcombank"), including promotions and system notices. OTP / authentication messages never leave
 the phone.
+
+`ZALO` (package `com.zing.zalo`, `bank` = `TCB`): each message must come from that sender. `raw` is `{}` when any
+message of the notification was held back or a field looks like an OTP. The display name can be faked and the bank
+app may report the same transaction, so do not record these automatically without review and matching.
 
 Read samples back (logged-in browser): `GET /api/v1/android/notifications?limit=1000&bank=VCB&before=<ISO>`.
 

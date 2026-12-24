@@ -14,6 +14,10 @@ class NotificationFilterTest {
         assertFalse(NotificationFilter.shouldForward("VCB", "Ma OTP cua Quy khach la 123456. Khong chia se ma nay"))
         assertFalse(NotificationFilter.shouldForward("TCB", "Mã xác thực giao dịch của bạn là 889900"))
         assertFalse(NotificationFilter.shouldForward("UOB", "Your one-time password is 123456"))
+        listOf("Your authentication code is 123456", "Security code: 123456", "Activation number 123456",
+            "Verification code 123456", "Mã bảo mật của bạn là 123456", "Mã kích hoạt: 123456").forEach {
+            assertFalse(it, NotificationFilter.shouldForward("Shinhan SOL", it))
+        }
     }
 
     @Test fun `merchant name containing otp is not dropped`() {
