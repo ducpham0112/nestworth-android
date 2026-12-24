@@ -19,4 +19,23 @@ class AppConfigTest {
         assertFalse(AppConfig.isAllowedWebhookUrl("https://x@nestworth.ducpham.dev/api"))
         assertFalse(AppConfig.isAllowedWebhookUrl("not a url"))
     }
+
+    @Test fun `push path opens the matching page of the app`() {
+        assertEquals(
+            "https://nestworth.ducpham.dev/#go=transactions&book=a1&tx=b-2",
+            AppConfig.pushTargetUrl("/#go=transactions&book=a1&tx=b-2"),
+        )
+        assertEquals("https://nestworth.ducpham.dev/#go=%2A*._+", AppConfig.pushTargetUrl("/#go=%2A*._+"))
+        val longest = "/#go=" + "a".repeat(512)
+        assertEquals(AppConfig.APP_ORIGIN + longest, AppConfig.pushTargetUrl(longest))
+    }
+
+    @Test fun `any other push path opens the app home`() {
+        listOf(
+            null, "", "/", "/#go=", "/#notifications", "/transactions", "#go=a",
+            "https://evil.example/#go=a", "https://nestworth.ducpham.dev/#go=a", "//evil.example/#go=a",
+            "javascript:alert(1)", "intent://x#Intent;end", "/#go=a/b", "/#go=a?b", "/#go=a#b",
+            "/#go=a b", "/#go=a\n", "/#go=" + "a".repeat(513),
+        ).forEach { assertEquals("$it", AppConfig.APP_URL, AppConfig.pushTargetUrl(it)) }
+    }
 }

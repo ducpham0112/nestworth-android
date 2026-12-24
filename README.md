@@ -50,6 +50,10 @@ Repository secrets (Settings → Secrets and variables → Actions):
 | `NESTWORTH_KEY_ALIAS` | key alias |
 | `NESTWORTH_KEY_PASSWORD` | key password |
 
+Optional secret `NESTWORTH_GOOGLE_SERVICES_BASE64`: `base64 -i google-services.json` of a Firebase project with
+the Android apps `dev.ducpham.nestworth` and `dev.ducpham.nestworth.debug`. Without it the APKs build and run,
+only push is unavailable. For a local build with push, put the file at `app/google-services.json` (never commit it).
+
 Create the keystore once and keep a backup: **an app signed with a different key can never update the
 installed one** (you would have to uninstall and lose the local ledger).
 
@@ -87,7 +91,10 @@ the signing certificate, then installs it with PackageInstaller.
    *Autostart* cannot be checked, so it is never part of the reminder.
 4. Stay logged in to NestWorth in the app: uploads use the web session cookie. Notifications recorded while
    logged out are sent after the next page load once logged in.
-5. In each bank app, turn on transaction notifications (biến động số dư / OTT) and make sure the notification
+5. Optional push notifications: in the app, open *Cài đặt → Kênh nhận → Push* and turn it on (Android 13+ asks
+   for the notification permission). Needs Google Play Services. On Xiaomi/Oppo/Vivo enable *Autostart*, or
+   messages may not arrive while the app is closed.
+6. In each bank app, turn on transaction notifications (biến động số dư / OTT) and make sure the notification
    shows the amount.
 
 ### Verify bank package names

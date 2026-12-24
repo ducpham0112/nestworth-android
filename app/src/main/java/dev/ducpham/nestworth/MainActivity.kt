@@ -1,5 +1,6 @@
 package dev.ducpham.nestworth
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -19,6 +20,7 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -29,12 +31,15 @@ import dev.ducpham.nestworth.data.LedgerStatus
 import dev.ducpham.nestworth.data.SyncConfig
 import dev.ducpham.nestworth.permission.AppPermissions
 import dev.ducpham.nestworth.permission.PermissionPrompter
+import dev.ducpham.nestworth.permission.ReminderStore
+import dev.ducpham.nestworth.push.PushController
 import dev.ducpham.nestworth.sync.SyncScheduler
 import dev.ducpham.nestworth.service.BankNotificationListener
 import dev.ducpham.nestworth.update.AppUpdater
 import dev.ducpham.nestworth.update.UpdateAttemptStore
 import dev.ducpham.nestworth.update.UpdateManifest
 import dev.ducpham.nestworth.update.UpdateProblem
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -53,6 +58,10 @@ class MainActivity : AppCompatActivity() {
     /** Problem (status, detail) to show again when the user returns from the security settings. */
     private var reopenProblem: Pair<Int, String?>? = null
     private val permissionPrompter = PermissionPrompter(this)
+    /** Completed when the user answers the notification prompt opened for push. */
+    private var pushPermissionAnswer: CompletableDeferred<Unit>? = null
+    private val pushPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { pushPermissionAnswer?.complete(Unit) }
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data))
@@ -126,8 +135,12 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        // A recreated activity, or one reopened from Recents, still carries the old notification's intent.
+        val pushTarget = takePushTarget(intent).takeIf {
+            savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+        }
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl(AppConfig.APP_URL)
+            webView.loadUrl(pushTarget ?: AppConfig.APP_URL)
         }
 
         lifecycleScope.launch {
@@ -147,7 +160,10 @@ class MainActivity : AppCompatActivity() {
             Log.w(TAG, "WebMessageListener not supported; native bridge disabled")
             return
         }
-        val bridge = NativeBridge(applicationContext) { force -> withContext(Dispatchers.Main) { runUpdateFlow(force) } }
+        val push = PushController(applicationContext, ::showsNotificationRationale, ::requestNotificationPermission)
+        val bridge = NativeBridge(applicationContext, push) { force ->
+            withContext(Dispatchers.Main) { runUpdateFlow(force) }
+        }
         WebViewCompat.addWebMessageListener(webView, "NativeBridge", setOf(AppConfig.APP_ORIGIN)) {
                 _, message, sourceOrigin, isMainFrame, replyProxy ->
             val data = message.data ?: return@addWebMessageListener
@@ -157,6 +173,28 @@ class MainActivity : AppCompatActivity() {
                 replyProxy.postMessage(reply)
             }
         }
+    }
+
+    private fun showsNotificationRationale(): Boolean =
+        Build.VERSION.SDK_INT >= 33 &&
+            ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.POST_NOTIFICATIONS)
+
+    private suspend fun requestNotificationPermission(): Unit = withContext(Dispatchers.Main) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            val answer = CompletableDeferred<Unit>()
+            pushPermissionAnswer = answer
+            // Shared with the setup guide, so both know whether Android will still show the prompt.
+            ReminderStore(this@MainActivity).askedPostNotifications = true
+            pushPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            answer.await()
+        }
+    }
+
+    /** The page a tapped notification points to, or null; the extra is used once. */
+    private fun takePushTarget(intent: Intent): String? {
+        val path = intent.getStringExtra(EXTRA_PUSH_URL) ?: return null
+        intent.removeExtra(EXTRA_PUSH_URL)
+        return AppConfig.pushTargetUrl(path)
     }
 
     private fun openExternally(uri: Uri) {
@@ -212,6 +250,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        takePushTarget(intent)?.let { webView.loadUrl(it) }
     }
 
     /**
@@ -329,6 +368,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_CHECK_PERMISSIONS = "checkPermissions"
+        const val EXTRA_PUSH_URL = "pushUrl"
         private const val TAG = "NestWorthMain"
     }
 }

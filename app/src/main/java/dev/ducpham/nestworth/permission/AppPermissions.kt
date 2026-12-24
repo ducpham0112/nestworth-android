@@ -17,6 +17,7 @@ enum class MissingPermission(val label: String) {
 
 object AppPermissions {
     const val CHANNEL_ID = "permission_reminder"
+    const val PUSH_CHANNEL_ID = "nestworth_push"
 
     fun hasNotificationAccess(context: Context): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
@@ -48,5 +49,17 @@ object AppPermissions {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "Nhắc cấp quyền", NotificationManager.IMPORTANCE_DEFAULT)
         )
+    }
+
+    fun ensurePushChannel(context: Context) {
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(PUSH_CHANNEL_ID, "Thông báo NestWorth", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+    }
+
+    fun isPushChannelBlocked(context: Context): Boolean {
+        ensurePushChannel(context)
+        return NotificationManagerCompat.from(context).getNotificationChannel(PUSH_CHANNEL_ID)?.importance ==
+            NotificationManager.IMPORTANCE_NONE
     }
 }

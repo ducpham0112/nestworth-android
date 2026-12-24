@@ -12,6 +12,13 @@ object AppConfig {
     /** Hosts the webhook may point to. Anything else is refused, even if the web page asks. */
     private val WEBHOOK_HOSTS = setOf(APP_HOST)
 
+    /** The only paths a notification may open; the extra can come from any app (MainActivity is exported). */
+    private val PUSH_PATH = Regex("/#go=[A-Za-z0-9*._+%&=-]{1,512}")
+
+    /** @return the app page for a push path, or the app home for anything else. */
+    fun pushTargetUrl(path: String?): String =
+        if (path != null && PUSH_PATH.matches(path)) APP_ORIGIN + path else APP_URL
+
     fun isAppUrl(url: String?): Boolean {
         val uri = parse(url) ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NestWorth brand mark in one color: Android draws status bar icons from the alpha channel only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="640" android:viewportHeight="640">
+    <group android:translateX="-200" android:translateY="-200">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+            android:pathData="M318,504 V734 H706 V504" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+            android:strokeLineCap="square" android:strokeLineJoin="miter"
+            android:pathData="M240,572 L512,300 L784,572" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="52"
+            android:pathData="M654,442 L764,332" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M810,286 L694,316 L780,402 Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M386,600 H446 V714 H386 Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M482,544 H542 V714 H482 Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M578,482 H638 V714 H578 Z" />
+    </group>
+</vector>
