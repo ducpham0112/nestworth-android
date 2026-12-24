@@ -6,7 +6,7 @@
 
 - **D014 · Mọi ngân hàng:** PR #8 đã merge. Còn: người dùng cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
 - **D013 · Zalo Techcombank:** chờ người dùng merge và cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
-- **D015 · Bỏ pull to refresh:** nhánh `claude/bo-keo-lam-moi`. Chỉ cập nhật app sau khi web đã triển khai nút Tải lại trang (D487 repo web). Còn: người dùng thử APK trên điện thoại.
+- **D015 · Bỏ pull to refresh:** PR #10 đã merge, phát hành trong 1.4.44; web đã triển khai nút Tải lại trang 24/12. Còn: người dùng cập nhật app và thử trên điện thoại.
 - **D012 · Báo lỗi khi cập nhật bị chặn:** mã ở nhánh `claude/bao-loi-cap-nhat`; build và test bằng CI vì máy thiếu Android SDK 35. Còn: người dùng merge PR, rồi thử trên máy Samsung bật Auto Blocker.
 - **D003 · Nhắc quyền thiếu:** PR #4 đã merge. Còn: thử APK trên điện thoại (hộp thoại hướng dẫn và nhắc 2 ngày/lần), người dùng xác nhận.
 
