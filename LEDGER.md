@@ -4,7 +4,7 @@
 
 ## Điểm tiếp tục · 2026-12-19
 
-- **D014 · Mọi ngân hàng:** chờ người dùng merge, cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
+- **D014 · Mọi ngân hàng:** PR #8 đã merge. Còn: người dùng cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
 - **D013 · Zalo Techcombank:** chờ người dùng merge và cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
 - **D011 · Pull to refresh:** PR #5 đã merge. Còn: người dùng thử APK trên điện thoại (chưa build và test local vì máy không có JDK).
 - **D003 · Nhắc quyền thiếu:** PR #4 đã merge. Còn: thử APK trên điện thoại (hộp thoại hướng dẫn và nhắc 2 ngày/lần), người dùng xác nhận.
