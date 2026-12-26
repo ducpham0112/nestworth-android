@@ -30,6 +30,8 @@ object BankSources {
         "vn.com.scb.one" to "SCB",
         "com.shinhan.global.vn.bank" to "SHINHAN",
         "vn.com.techcombank.bb.app" to "TCB",
+        // TCInvest, a broker: not a bank of the web app, so its notices match no wallet and only wait for review (D017).
+        "com.fss.tcbs.mobiletrading" to "TCBS",
         "com.tpb.mb.gprsandroid" to "TPBANK",
         "com.uob.mightyvn" to "UOB",
         "com.VCB" to "VCB",

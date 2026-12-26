@@ -4,6 +4,7 @@
 
 ## Điểm tiếp tục · 2026-12-24
 
+- **D017 · TCBS:** chờ người dùng merge và cập nhật app. Khi có tin mua cổ phiếu thật (`bank=TCBS`) thì chốt cách đọc ở repo web.
 - **D016 · Push trong app bằng FCM:** PR #11 đã merge (web PR #134); spec và plan ở repo web. Còn: triển khai web/API; người dùng cập nhật app và kiểm tay theo plan; giới hạn API key Firebase theo package và SHA-1 (key đọc được từ APK công khai). Chưa thử bản build không có `google-services.json`.
 - **D014 · Mọi ngân hàng:** PR #8 đã merge. Còn: người dùng cập nhật app và có tin biến động thật của Shinhan (`bank=SHINHAN`), rồi viết parser ở repo web.
 - **D013 · Zalo Techcombank:** PR #7 đã merge. Còn: người dùng cập nhật app, xem mẫu `channel=ZALO` trên server (dạng thông báo, có `APPCODE` không), rồi viết parser và ghép trùng ở repo web.
@@ -33,6 +34,7 @@ Mã giữ theo thứ tự thời gian. Thay đổi quyết định cũ thì ghi 
 | D014 | 2026-12-24 · Gửi thông báo mọi ngân hàng | Người dùng yêu cầu Shinhan (app Shinhan SOL Viet Nam), rồi yêu cầu bật sẵn tất cả. Nhận app của 23 ngân hàng có trong danh sách ngân hàng của web (trừ Citibank: không thấy app Việt Nam), tên gói đối chiếu Google Play; mã gửi lên là mã ngân hàng của web viết hoa để khớp ví. Gói UOB cũ `com.uob.mighty.vn` không tồn tại, thay bằng `com.uob.mightyvn`. Ngân hàng chưa có parser: tin có số tiền chờ ở Cần làm, không tự ghi; đang bật AI đọc thông báo thì AI đọc thành bản nháp. Bộ lọc OTP thêm authentication/security/activation code, mã bảo mật, mã kích hoạt, áp dụng mọi ngân hàng. Loại: ngân hàng ngoài danh sách của web (không gắn được ví); SMS ngân hàng mới (chưa có tên người gửi thật). Không đổi quyền, schema hay bridge. |
 | D015 | 2026-12-24 · Bỏ pull to refresh | Người dùng báo kéo để tải lại nhiều lỗi và yêu cầu bỏ, thay bằng nút Tải lại trang trên thanh trên của web (D487 repo web), cũng tải lại cả trang để nhận bản web mới. Gỡ `SwipeRefreshLayout` và thư viện `swiperefreshlayout`; `WebView` là nội dung gốc của `MainActivity`, vẫn đặt `MATCH_PARENT`. Nguyên nhân suy từ mã, chưa tái hiện trên máy: app chỉ xét `webView.scrollY`, không biết vùng cuộn bên trong trang. Màn "Không kết nối được" vẫn có link Thử lại. Không đổi quyền hay bridge. |
 | D016 | 2026-12-24 · Push trong app bằng FCM | Người dùng chọn Firebase Cloud Messaging, thay phần hoãn của D006. Loại: hỏi server định kỳ bằng WorkManager (trễ từ 15 phút, dễ bị tiết kiệm pin hoãn). Tầng Nặng; spec chung ở repo web (D491), người dùng duyệt spec và plan 24/12. Repo công khai nên `google-services.json` đưa qua GitHub Secret, không commit; thiếu tệp vẫn build được, chỉ không có Push. Loại: commit thẳng tệp này. |
+| D017 | 2026-12-26 · Gửi thông báo TCBS | Người dùng yêu cầu, để có mẫu tin mua cổ phiếu. Ngoại lệ của D014: TCBS (app TCInvest, `com.fss.tcbs.mobiletrading`, đối chiếu Google Play) không có trong danh sách ngân hàng của web nên không gắn ví; chưa có parser, tin có số tiền chờ ở Cần làm, không tự ghi. Tiền mua vẫn theo tin Techcombank để không ghi đôi. Không đổi quyền, schema hay bridge. |
 
 ## Mẫu ghi tiếp
 

@@ -8,6 +8,7 @@ class BankSourcesTest {
         assertEquals(BankMatch("TCB", SourceKind.APP), BankSources.match("vn.com.techcombank.bb.app", "anything"))
         assertEquals(BankMatch("SHINHAN", SourceKind.APP), BankSources.match("com.shinhan.global.vn.bank", "anything"))
         assertEquals(BankMatch("UOB", SourceKind.APP), BankSources.match("com.uob.mightyvn", "anything"))
+        assertEquals(BankMatch("TCBS", SourceKind.APP), BankSources.match("com.fss.tcbs.mobiletrading", "anything"))
     }
 
     @Test fun `bank codes fit the server limit`() {
